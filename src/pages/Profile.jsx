@@ -9,12 +9,19 @@ import PinValidator from "../service/fetchAddress.js";
 import axios from "axios";
 
 export const Profile = () => {
-  const { user, serverUrl } = useAuth();
+  const { user, serverUrl, setUser } = useAuth();
   const { showToast } = useToast();
 
   const [isEditing, setIsEditing] = useState(false);
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [profileImage, setProfileImage] = useState(user?.picture || "");
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  useEffect(() => {
+    if (user?.picture) {
+      setProfileImage(user.picture);
+    }
+  }, [user]);
   const [addresses, setAddresses] = useState([]);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
@@ -136,6 +143,7 @@ export const Profile = () => {
     const formData = new FormData();
     formData.append("picture", file);
 
+    setIsUploadingImage(true);
     try {
       const res = await axios.put(
         `${serverUrl}/api/user/update-picture`,
@@ -145,11 +153,18 @@ export const Profile = () => {
           withCredentials: true,
         }
       );
-      setProfileImage(res.data.imageUrl);
-      showToast("Profile picture updated successfully", "success");
+      if (res.data && res.data.imageUrl) {
+        setProfileImage(res.data.imageUrl);
+        if (setUser && user) {
+          setUser({ ...user, picture: res.data.imageUrl });
+        }
+        showToast("Profile picture updated successfully", "success");
+      }
     } catch (err) {
       showToast("Failed to update picture", "error");
       console.error(err);
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -271,11 +286,21 @@ export const Profile = () => {
 
             {/* Profile Image */}
             <div className="flex flex-col items-center mb-6">
-              <img
-                src={user.picture || profileImage || "not found"}
-                alt="Profile"
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-blue-500 shadow"
-              />
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-blue-500 shadow overflow-hidden group">
+                <img
+                  src={profileImage || user?.picture || "https://www.w3schools.com/howto/img_avatar.png"}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
+                />
+                {isUploadingImage && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <svg className="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  </div>
+                )}
+              </div>
               <label className="mt-2 flex items-center gap-2 cursor-pointer text-blue-600 hover:underline text-sm sm:text-base">
                 <Upload size={16} />
                 <span>Change Photo</span>
@@ -284,6 +309,7 @@ export const Profile = () => {
                   accept="image/*"
                   className="hidden"
                   onChange={handleProfileImageChange}
+                  disabled={isUploadingImage}
                 />
               </label>
             </div>
