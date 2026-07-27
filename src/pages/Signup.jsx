@@ -66,7 +66,24 @@ export const Signup = () => {
           <p className="text-gray-600 dark:text-gray-400 mt-2">Join us and start shopping</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 relative overflow-hidden">
+          {loading && (
+            <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/70 backdrop-blur-md flex flex-col items-center justify-center z-50">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full mb-4"
+              />
+              <motion.span
+                initial={{ opacity: 0.5 }}
+                animate={{ opacity: [0.5, 1, 0.5] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+                className="text-sm font-semibold text-gray-700 dark:text-gray-200 tracking-wider"
+              >
+                Creating Account...
+              </motion.span>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-6">
             <Input
               label="Full Name"
@@ -114,7 +131,16 @@ export const Signup = () => {
             <div className="flex justify-center">
               <div className="w-full flex justify-center">
                 <GoogleLogin
-                  onSuccess={(response) => handleGoogleLogin(response.credential)}
+                  onSuccess={async (response) => {
+                    setLoading(true);
+                    try {
+                      await handleGoogleLogin(response.credential);
+                    } catch (err) {
+                      showToast('Google login failed. Please try again.', 'error');
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
                   onError={() => showToast('Google login failed. Please try again.', 'error')}
                   shape="rectangular"
                   theme="outline"

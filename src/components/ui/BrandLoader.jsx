@@ -53,15 +53,15 @@ export const AppLoader = () => {
         </motion.div>
 
         {/* Text */}
-        <motion.p
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: [0.4, 1, 0.4] }}
           transition={{ repeat: Infinity, duration: 1.6 }}
-          className="text-sm tracking-widest text-gray-600 dark:text-gray-400"
+          className="text-sm tracking-widest text-gray-600 dark:text-gray-400 text-center"
         >
           PREPARING YOUR EXPERIENCE
           <p className="text-[11px] ml-8 font-serif text-red-500 w-[150px] justify-self-center">May take a minute</p>
-        </motion.p>
+        </motion.div>
         
       </div>
     </div>

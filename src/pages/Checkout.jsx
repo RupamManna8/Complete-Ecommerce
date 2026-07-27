@@ -283,7 +283,7 @@ export const Checkout = () => {
         // small delay for UX, then submit
         setTimeout(() => {
           const fakeEvent = { preventDefault: () => {} };
-          handleSubmit(fakeEvent);
+          handleSubmit(fakeEvent, true);
         }, 350);
 
         return true;
@@ -360,8 +360,14 @@ export const Checkout = () => {
   };
 
   // SUBMIT ORDER
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, isVerified = false) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    
+    if (!isVerified) {
+      handleOpenBotPopup();
+      return;
+    }
+
     if (isVerifying || isSaving || isVerifyingBot) return;
     
 
@@ -954,6 +960,12 @@ export const Checkout = () => {
                     placeholder="Type the code shown above"
                     value={userBotInput}
                     onChange={(e) => setUserBotInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleVerifyBotCode();
+                      }
+                    }}
                     className="mb-4"
                     theme={theme}
                   />
@@ -978,6 +990,7 @@ export const Checkout = () => {
                   </div>
 
                   <button
+                    type="button"
                     className={`absolute top-3 right-4 ${
                       theme === "dark"
                         ? "text-gray-400 hover:text-gray-200"

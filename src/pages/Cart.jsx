@@ -56,7 +56,7 @@ export const Cart = () => {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ productId, quantity }),
+          body: JSON.stringify({ productId, productQuantity: quantity }),
         });
       } catch (err) {
         console.error("❌ Update quantity error:", err);
@@ -75,7 +75,7 @@ export const Cart = () => {
 
   /* ---------------- Quantity Handler ---------------- */
   const handleUpdateQuantity = (productId, newQty, stock) => {
-    if (newQty < 1 || newQty > stock) return;
+    if (newQty < 1 || (stock !== undefined && stock !== null && newQty > stock)) return;
 
     // ✅ Optimistic UI
     setCartItems((prev) =>
