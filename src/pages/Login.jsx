@@ -1,10 +1,11 @@
 import { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { ShoppingBag, ArrowLeft } from "lucide-react";
+import { Zap, ArrowLeft, Lock, Mail } from "lucide-react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Input } from "../components/ui/Input.jsx";
+import { BrandLoader } from "../components/ui/BrandLoader.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -26,10 +27,10 @@ export const Login = () => {
       const res = await login(email, password);
 
       if (res?.ok) {
-        showToast(res.message || "Login successful", "success");
+        showToast(res.message || "Welcome back!", "success");
         navigate("/profile");
       } else {
-        showToast("Login failed. Please try again.", "error");
+        showToast("Login failed. Please check your credentials.", "error");
       }
     } catch (error) {
       showToast("Login failed. Please try again.", "error");
@@ -39,106 +40,104 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 transition-theme">
       <motion.div
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        {/* Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 relative overflow-hidden">
+        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-8 relative overflow-hidden">
           {loading && (
-            <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/70 backdrop-blur-md flex flex-col items-center justify-center z-50">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full mb-4"
-              />
-              <motion.span
-                initial={{ opacity: 0.5 }}
-                animate={{ opacity: [0.5, 1, 0.5] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className="text-sm font-semibold text-gray-700 dark:text-gray-200 tracking-wider"
-              >
-                Authenticating...
-              </motion.span>
+            <div className="absolute inset-0 bg-brand-surface/80 dark:bg-brand-dark-card/80 backdrop-blur-sm flex flex-col items-center justify-center z-50">
+              <BrandLoader size="md" message="Authenticating credentials..." />
             </div>
           )}
 
-          {/* Back Button */}
+          {/* Back to Home */}
           <button
             type="button"
             onClick={() => navigate("/", { replace: true })}
-            className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 mb-6"
+            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-brand-muted hover:text-brand-orange transition-colors mb-6"
           >
-            <ArrowLeft size={18} />
-            Back
+            <ArrowLeft size={14} />
+            <span>Storefront</span>
           </button>
 
-          {/* Header */}
+          {/* Wordmark & Header */}
           <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <ShoppingBag
-                className="text-blue-600 dark:text-blue-400"
-                size={32}
-              />
-              <span className="text-3xl font-bold text-gray-900 dark:text-white">
-                ShopHub
+            <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
+              <div className="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center text-white shadow-sm">
+                <Zap size={18} className="fill-white" />
+              </div>
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-brand-text dark:text-brand-bg">
+                Urban<span className="text-brand-orange">Volt</span>
               </span>
-            </div>
+            </Link>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 className="font-heading text-2xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight">
               Welcome Back
-            </h2>
-
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Login to your account
+            </h1>
+            <p className="text-xs text-brand-muted mt-1.5">
+              Sign in to manage orders, wishlist, and profile
             </p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Email"
+              label="Email Address"
               type="email"
-              placeholder="your@email.com"
+              placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
 
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-mono uppercase tracking-wider text-brand-muted font-semibold">
+                  Password
+                </label>
+                <Link
+                  to="/auth/forget_password"
+                  className="text-xs font-mono text-brand-orange hover:underline"
+                >
+                  Forgot?
+                </Link>
+              </div>
+              <input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg text-sm focus:outline-none focus:border-brand-orange transition-colors"
+              />
+            </div>
 
-            <Button type="submit" size="lg" fullWidth disabled={loading}>
-              {loading ? "Logging in..." : "Login"}
-            </Button>
-
-            <div className="text-right">
-              <Link
-                to="/auth/forget_password"
-                className="text-sm text-blue-600 hover:underline"
+            <div className="pt-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={loading}
+                className="py-3 text-xs font-semibold uppercase tracking-wider font-mono"
               >
-                Forgot password?
-              </Link>
+                {loading ? "Authenticating..." : "Sign In"}
+              </Button>
             </div>
 
             {/* Divider */}
             <div className="relative flex items-center justify-center my-6">
-              <div className="w-full border-t border-gray-300 dark:border-gray-700"></div>
-              <span className="absolute bg-white dark:bg-gray-800 px-3 text-sm text-gray-500 dark:text-gray-400">
-                or
+              <div className="w-full border-t border-brand-border dark:border-brand-dark-border"></div>
+              <span className="absolute bg-brand-surface dark:bg-brand-dark-card px-3 text-[11px] font-mono uppercase tracking-widest text-brand-muted">
+                or continue with
               </span>
             </div>
 
-            {/* Google Login */}
+            {/* Google OAuth Button */}
             <div className="flex justify-center">
               <GoogleLogin
                 onSuccess={async (res) => {
@@ -146,36 +145,33 @@ export const Login = () => {
                   try {
                     await handleGoogleLogin(res.credential);
                   } catch (err) {
-                    showToast("Google login failed", "error");
+                    showToast("Google authentication failed", "error");
                   } finally {
                     setLoading(false);
                   }
                 }}
-                onError={() =>
-                  showToast("Google login failed", "error")
-                }
-                shape="round"
+                onError={() => showToast("Google authentication failed", "error")}
+                shape="rectangular"
                 theme="outline"
                 text="signin_with"
-                width="300"
+                width="320"
               />
             </div>
           </form>
 
-          {/* Signup */}
-          <div className="mt-6 text-center">
-            <p className="text-gray-600 dark:text-gray-400">
-              Don’t have an account?{" "}
-              <Link
-                to="/signup"
-                className="text-blue-600 hover:underline font-medium"
-              >
-                Sign up
-              </Link>
-            </p>
+          {/* Sign up Link */}
+          <div className="mt-8 pt-5 border-t border-brand-border/60 dark:border-brand-dark-border/60 text-center text-xs text-brand-muted">
+            Don’t have an UrbanVolt account?{" "}
+            <Link
+              to="/signup"
+              className="font-semibold text-brand-orange hover:underline ml-1"
+            >
+              Create Account
+            </Link>
           </div>
         </div>
       </motion.div>
     </div>
   );
 };
+export default Login;

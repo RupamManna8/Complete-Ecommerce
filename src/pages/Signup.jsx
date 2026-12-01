@@ -1,20 +1,21 @@
-import { useContext, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
-import { AuthContext, useAuth } from '../context/AuthContext.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { Input } from '../components/ui/Input.jsx';
-import { useToast } from '../components/ui/Toast.jsx';
-import { GoogleLogin } from '@react-oauth/google';
+import { useContext, useState } from "react";
+import { motion } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+import { Zap, ArrowLeft, ShieldCheck } from "lucide-react";
+import { AuthContext } from "../context/AuthContext.jsx";
+import { Button } from "../components/ui/Button.jsx";
+import { Input } from "../components/ui/Input.jsx";
+import { BrandLoader } from "../components/ui/BrandLoader.jsx";
+import { useToast } from "../components/ui/Toast.jsx";
+import { GoogleLogin } from "@react-oauth/google";
 
 export const Signup = () => {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signup,handleGoogleLogin } = useContext(AuthContext);
+  const { signup, handleGoogleLogin } = useContext(AuthContext);
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -22,149 +23,171 @@ export const Signup = () => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      showToast('Passwords do not match', 'error');
+      showToast("Passwords do not match", "error");
       return;
     }
 
     if (password.length < 6) {
-      showToast('Password must be at least 6 characters', 'error');
+      showToast("Password must be at least 6 characters", "error");
       return;
     }
 
     setLoading(true);
 
     try {
-      
       const data = await signup(fullName, email, password);
-      if(data.ok){
-        showToast('Account created successfully!', 'success');
-        navigate('/');
-      }else{
-        showToast(data.message,'error');
+      if (data?.ok) {
+        showToast("Account created successfully! Welcome to UrbanVolt.", "success");
+        navigate("/");
+      } else {
+        showToast(data?.message || "Failed to create account", "error");
       }
-      
     } catch (error) {
-      showToast('Signup failed. Please try again.', 'error');
+      showToast("Signup failed. Please try again.", "error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 transition-theme">
       <motion.div
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <ShoppingBag className="text-blue-600 dark:text-blue-400" size={32} />
-            <span className="text-3xl font-bold text-gray-900 dark:text-white">ShopHub</span>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Create Account</h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">Join us and start shopping</p>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 relative overflow-hidden">
+        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-8 relative overflow-hidden">
           {loading && (
-            <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/70 backdrop-blur-md flex flex-col items-center justify-center z-50">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full mb-4"
-              />
-              <motion.span
-                initial={{ opacity: 0.5 }}
-                animate={{ opacity: [0.5, 1, 0.5] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className="text-sm font-semibold text-gray-700 dark:text-gray-200 tracking-wider"
-              >
-                Creating Account...
-              </motion.span>
+            <div className="absolute inset-0 bg-brand-surface/80 dark:bg-brand-dark-card/80 backdrop-blur-sm flex flex-col items-center justify-center z-50">
+              <BrandLoader size="md" message="Setting up your account..." />
             </div>
           )}
-          <form onSubmit={handleSubmit} className="space-y-6">
+
+          {/* Back to Home */}
+          <button
+            type="button"
+            onClick={() => navigate("/", { replace: true })}
+            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-brand-muted hover:text-brand-orange transition-colors mb-6"
+          >
+            <ArrowLeft size={14} />
+            <span>Storefront</span>
+          </button>
+
+          {/* Wordmark & Header */}
+          <div className="text-center mb-8">
+            <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
+              <div className="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center text-white shadow-sm">
+                <Zap size={18} className="fill-white" />
+              </div>
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-brand-text dark:text-brand-bg">
+                Urban<span className="text-brand-orange">Volt</span>
+              </span>
+            </Link>
+
+            <h1 className="font-heading text-2xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight">
+              Join UrbanVolt
+            </h1>
+            <p className="text-xs text-brand-muted mt-1.5">
+              Create an account for personalized tracking and fast checkouts
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               label="Full Name"
               type="text"
-              placeholder="John Doe"
+              placeholder="e.g. Alex Morgan"
               value={fullName}
-              onChange={e => setFullName(e.target.value)}
+              onChange={(e) => setFullName(e.target.value)}
               required
             />
+
             <Input
-              label="Email"
+              label="Email Address"
               type="email"
-              placeholder="your@email.com"
+              placeholder="name@example.com"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
+
             <Input
-              label="Password"
+              label="Password (min. 6 chars)"
               type="password"
               placeholder="••••••••"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               required
             />
+
             <Input
               label="Confirm Password"
               type="password"
               placeholder="••••••••"
               value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
-            <Button type="submit" size="lg" fullWidth disabled={loading}>
-              {loading ? 'Creating Account...' : 'Sign Up'}
-            </Button>
-            
+
+            <div className="pt-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={loading}
+                className="py-3 text-xs font-semibold uppercase tracking-wider font-mono"
+              >
+                {loading ? "Creating Account..." : "Create Account"}
+              </Button>
+            </div>
+
+            {/* Divider */}
             <div className="relative flex items-center justify-center my-6">
-              <div className="w-full border-t border-gray-300 dark:border-gray-700"></div>
-              <span className="absolute bg-white dark:bg-gray-800 px-3 text-sm text-gray-500 dark:text-gray-400">
-                or
+              <div className="w-full border-t border-brand-border dark:border-brand-dark-border"></div>
+              <span className="absolute bg-brand-surface dark:bg-brand-dark-card px-3 text-[11px] font-mono uppercase tracking-widest text-brand-muted">
+                or continue with
               </span>
             </div>
 
+            {/* Google OAuth Button */}
             <div className="flex justify-center">
-              <div className="w-full flex justify-center">
-                <GoogleLogin
-                  onSuccess={async (response) => {
-                    setLoading(true);
-                    try {
-                      await handleGoogleLogin(response.credential);
-                    } catch (err) {
-                      showToast('Google login failed. Please try again.', 'error');
-                    } finally {
-                      setLoading(false);
-                    }
-                  }}
-                  onError={() => showToast('Google login failed. Please try again.', 'error')}
-                  shape="rectangular"
-                  theme="outline"
-                  text="signin_with"
-                  width="300"
-                />
-              </div>
+              <GoogleLogin
+                onSuccess={async (res) => {
+                  setLoading(true);
+                  try {
+                    await handleGoogleLogin(res.credential);
+                  } catch (err) {
+                    showToast("Google signup failed", "error");
+                  } finally {
+                    setLoading(false);
+                  }
+                }}
+                onError={() => showToast("Google signup failed", "error")}
+                shape="rectangular"
+                theme="outline"
+                text="signup_with"
+                width="320"
+              />
             </div>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-gray-600 dark:text-gray-400">
-              Already have an account?{' '}
-              <Link to="/login" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
-                Login
-              </Link>
-            </p>
+          {/* Login Link */}
+          <div className="mt-8 pt-5 border-t border-brand-border/60 dark:border-brand-dark-border/60 text-center text-xs text-brand-muted">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-brand-orange hover:underline ml-1"
+            >
+              Sign In
+            </Link>
           </div>
         </div>
-
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-          This is a demo. Use any email and password to create an account.
-        </p>
       </motion.div>
     </div>
   );
 };
+
+export default Signup;

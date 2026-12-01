@@ -3,19 +3,66 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-background: #F7F6F2;
+    --color-foreground: #20211F;
+    --color-muted: #85857F;
+    --color-primary: #FF6B35;
+    --color-secondary: #DCD7F5;
+    --color-dark: #171916;
+    --color-border: #E8E6DF;
+    --color-surface: #FFFFFF;
+  }
+
+  .dark {
+    --color-background: #171916;
+    --color-foreground: #F7F6F2;
+    --color-muted: #9E9E98;
+    --color-primary: #FF6B35;
+    --color-secondary: #2D274A;
+    --color-dark: #0D0E0C;
+    --color-border: #2C2E2A;
+    --color-surface: #1E201D;
+  }
+
   * {
     @apply antialiased;
   }
 
   body {
-    @apply transition-colors duration-200;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Manrope', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono, [data-mono] {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
-html {
-  transition: background-color 0.4s ease, color 0.4s ease;
+
+/* Custom targeted transitions */
+.transition-theme {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-* {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #C4C2BA;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #3B3E37;
+}

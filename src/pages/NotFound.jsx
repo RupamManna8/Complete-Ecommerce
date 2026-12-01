@@ -1,39 +1,40 @@
-import { motion } from 'framer-motion';
-import { Home, Search } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/Button';
+import { motion } from "framer-motion";
+import { ArrowLeft, Compass } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "../components/ui/Button";
 
 export const NotFound = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-[75vh] flex items-center justify-center px-4 py-16 transition-theme">
       <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="text-center"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="max-w-md w-full text-center"
       >
-        <motion.div
-          initial={{ y: -20 }}
-          animate={{ y: 0 }}
-          transition={{ repeat: Infinity, duration: 2, repeatType: 'reverse' }}
-          className="text-9xl font-bold text-blue-600 dark:text-blue-400 mb-4"
-        >
+        <div className="font-mono text-8xl sm:text-9xl font-black tracking-tighter text-brand-orange mb-2">
           404
-        </motion.div>
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Page Not Found</h1>
-        <p className="text-xl text-gray-600 dark:text-gray-400 mb-8 max-w-md">
-          Oops! The page you're looking for doesn't exist. It might have been moved or deleted.
+        </div>
+
+        <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mb-3">
+          Page Coordinates Not Found
+        </h1>
+
+        <p className="text-sm text-brand-muted leading-relaxed mb-8">
+          The requested path does not exist, has been archived, or was moved to another section of the catalog.
         </p>
-        <div className="flex flex-wrap gap-4 justify-center">
-          <Link to="/">
-            <Button size="lg">
-              <Home className="mr-2" size={20} />
-              Go Home
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link to="/" className="w-full sm:w-auto">
+            <Button variant="primary" size="lg" className="w-full text-xs font-semibold uppercase tracking-wider font-mono">
+              <ArrowLeft size={16} className="mr-2" />
+              Return Home
             </Button>
           </Link>
-          <Link to="/products">
-            <Button size="lg" variant="outline">
-              <Search className="mr-2" size={20} />
-              Browse Products
+          <Link to="/products" className="w-full sm:w-auto">
+            <Button variant="outline" size="lg" className="w-full text-xs font-semibold uppercase tracking-wider font-mono">
+              <Compass size={16} className="mr-2" />
+              Browse Catalog
             </Button>
           </Link>
         </div>
@@ -41,3 +42,5 @@ export const NotFound = () => {
     </div>
   );
 };
+
+export default NotFound;

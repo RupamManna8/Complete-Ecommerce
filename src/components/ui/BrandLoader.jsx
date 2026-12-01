@@ -1,69 +1,61 @@
-import { motion } from "framer-motion";
-import { ShoppingBag } from "lucide-react";
+import { motion } from 'framer-motion';
+
+export const BrandLoader = ({ size = "md", message = "Loading..." }) => {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 p-6">
+      <div className="flex items-center gap-2">
+        <span className="font-heading text-xl font-black tracking-tight text-brand-text dark:text-brand-bg">
+          URBAN<span className="text-brand-orange">VOLT</span>
+        </span>
+      </div>
+
+      <div className="w-20 h-0.5 bg-brand-border dark:bg-brand-dark-border overflow-hidden rounded-full relative">
+        <motion.div
+          className="h-full bg-brand-orange rounded-full"
+          initial={{ x: '-100%' }}
+          animate={{ x: '100%' }}
+          transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
+          style={{ width: '50%' }}
+        />
+      </div>
+
+      {message && (
+        <span className="font-mono text-[11px] uppercase tracking-wider text-brand-muted">
+          {message}
+        </span>
+      )}
+    </div>
+  );
+};
 
 export const AppLoader = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
-      <div className="flex flex-col items-center gap-6">
+    <div className="min-h-screen flex items-center justify-center bg-brand-bg dark:bg-brand-dark transition-theme">
+      <div className="flex flex-col items-center gap-4">
+        {/* Minimalist UrbanVolt Wordmark with Pulsing Accent */}
+        <div className="flex items-center gap-2">
+          <span className="font-heading text-2xl font-black tracking-tight text-brand-text dark:text-brand-bg">
+            URBAN<span className="text-brand-orange">VOLT</span>
+          </span>
+        </div>
 
-        {/* Logo Animation */}
-        <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="relative"
-        >
-          <ShoppingBag size={64} className="text-blue-600" />
-
-          {/* Glow ring */}
-          <motion.span
-            className="absolute inset-0 rounded-full border-2 border-blue-500"
-            animate={{ scale: [1, 1.6], opacity: [0.6, 0] }}
-            transition={{
-              repeat: Infinity,
-              duration: 1.6,
-              ease: "easeOut",
-            }}
+        {/* Minimalist loading bar */}
+        <div className="w-24 h-0.5 bg-brand-border dark:bg-brand-dark-border overflow-hidden rounded-full relative">
+          <motion.div
+            className="h-full bg-brand-orange rounded-full"
+            initial={{ x: '-100%' }}
+            animate={{ x: '100%' }}
+            transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
+            style={{ width: '50%' }}
           />
-        </motion.div>
+        </div>
 
-        {/* Pulse Line */}
-        <motion.div
-          className="flex gap-1"
-          initial="hidden"
-          animate="visible"
-        >
-          {[0, 1, 2, 3].map((i) => (
-            <motion.span
-              key={i}
-              className="w-3 h-3 rounded-full bg-blue-600"
-              variants={{
-                hidden: { opacity: 0.3 },
-                visible: {
-                  opacity: [0.3, 1, 0.3],
-                },
-              }}
-              transition={{
-                repeat: Infinity,
-                duration: 1.2,
-                delay: i * 0.15,
-              }}
-            />
-          ))}
-        </motion.div>
-
-        {/* Text */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0.4, 1, 0.4] }}
-          transition={{ repeat: Infinity, duration: 1.6 }}
-          className="text-sm tracking-widest text-gray-600 dark:text-gray-400 text-center"
-        >
-          PREPARING YOUR EXPERIENCE
-          <p className="text-[11px] ml-8 font-serif text-red-500 w-[150px] justify-self-center">May take a minute</p>
-        </motion.div>
-        
+        <span className="font-mono text-xs uppercase tracking-widest text-brand-muted dark:text-brand-dark-muted">
+          Initialising Storefront
+        </span>
       </div>
     </div>
   );
 };
+
+export default BrandLoader;

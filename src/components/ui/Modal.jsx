@@ -19,43 +19,51 @@ export const Modal = ({ isOpen, onClose, children, title, maxWidth = 'md' }) => 
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-xl',
+    '2xl': 'max-w-2xl',
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+            className="fixed inset-0 bg-brand-dark/70 backdrop-blur-sm"
           />
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={`bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full ${maxWidths[maxWidth]} max-h-[90vh] overflow-auto`}
-            >
-              {title && (
-                <div className="flex items-center justify-between p-6 border-b dark:border-gray-800">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {title}
-                  </h2>
-                  <button
-                    onClick={onClose}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                  >
-                    <X size={24} />
-                  </button>
-                </div>
-              )}
-              <div className="p-6">{children}</div>
-            </motion.div>
-          </div>
-        </>
+
+          {/* Modal Content */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, y: 8 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className={`relative bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-xl shadow-2xl w-full ${
+              maxWidths[maxWidth] || maxWidths.md
+            } max-h-[90vh] overflow-y-auto`}
+          >
+            {title && (
+              <div className="flex items-center justify-between px-6 py-4 border-b border-brand-border dark:border-brand-dark-border">
+                <h2 className="text-base font-semibold font-heading text-brand-text dark:text-brand-bg">
+                  {title}
+                </h2>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="p-1 rounded-md text-brand-muted hover:text-brand-text dark:hover:text-white transition-colors"
+                  aria-label="Close modal"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            )}
+            <div className="p-6">{children}</div>
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );

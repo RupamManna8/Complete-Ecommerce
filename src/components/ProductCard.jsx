@@ -1,10 +1,9 @@
-import { motion } from "framer-motion";
-import { Heart, ShoppingCart } from "lucide-react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import { Link } from "react-router-dom";
-import { useToast } from "./ui/Toast";
-import { Card } from "./ui/Card";
-import { useContext, useCallback, useState, useEffect } from "react";
+import { Heart, ShoppingBag, Star } from "lucide-react";
+import { motion } from "framer-motion";
 import { AuthContext } from "../context/AuthContext";
+import { useToast } from "./ui/Toast";
 
 export const ProductCard = ({ product }) => {
   const { showToast } = useToast();
@@ -17,7 +16,6 @@ export const ProductCard = ({ product }) => {
     setWishlistItems,
   } = useContext(AuthContext);
 
-  // ✅ Sync local wishlist/cart state with global context
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [isInCart, setIsInCart] = useState(false);
 
@@ -32,10 +30,11 @@ export const ProductCard = ({ product }) => {
     setIsInCart(inCart);
   }, [wishlistItems, cartItems, product._id]);
 
-  // ✅ Toggle wishlist
+  // Toggle wishlist
   const handleToggleWishlist = useCallback(
     async (e) => {
       e.preventDefault();
+      e.stopPropagation();
 
       if (!user) {
         showToast("Please login to manage wishlist", "info");
@@ -44,19 +43,14 @@ export const ProductCard = ({ product }) => {
 
       try {
         if (isInWishlist) {
-          // Remove
-          const response = await fetch(
-            `${serverUrl}/api/user/wishlist/${product._id}`,
-            {
-              method: "DELETE",
-              credentials: "include",
-            }
-          );
+          const response = await fetch(`${serverUrl}/api/user/wishlist/${product._id}`, {
+            method: "DELETE",
+            credentials: "include",
+          });
           const data = await response.json();
           setWishlistItems(data?.wishlist || []);
           showToast("Removed from wishlist", "info");
         } else {
-          // Add
           const response = await fetch(`${serverUrl}/api/user/wishlist`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -80,31 +74,27 @@ export const ProductCard = ({ product }) => {
     [isInWishlist, product, user, serverUrl, showToast, setWishlistItems]
   );
 
-  // ✅ Toggle cart (add / remove)
+  // Toggle cart
   const handleToggleCart = useCallback(
     async (e) => {
       e.preventDefault();
+      e.stopPropagation();
 
       if (!user) {
-        showToast("Please login to manage cart", "info");
+        showToast("Please login to add items to cart", "info");
         return;
       }
 
       try {
         if (isInCart) {
-          // Remove from cart
-          const response = await fetch(
-            `${serverUrl}/api/user/cart/${product._id}`,
-            {
-              method: "DELETE",
-              credentials: "include",
-            }
-          );
+          const response = await fetch(`${serverUrl}/api/user/cart/${product._id}`, {
+            method: "DELETE",
+            credentials: "include",
+          });
           const data = await response.json();
           setCartItems(data?.cart || []);
           showToast("Removed from cart", "info");
         } else {
-          // Add to cart
           if (product.stock < 1) {
             showToast("Product is out of stock", "info");
             return;
@@ -134,106 +124,117 @@ export const ProductCard = ({ product }) => {
     [isInCart, product, user, serverUrl, showToast, setCartItems]
   );
 
-  // ✅ UI
+  const hasDiscount =
+    product.compareAtPrice && product.compareAtPrice > product.price;
+  const discountPercent = hasDiscount
+    ? Math.round(
+        ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
+      )
+    : 0;
+
   return (
-    <Link to={`/product/${product._id}`}>
-      <Card hover className="group">
-        {/* Product Image */}
-        <div className="relative overflow-hidden aspect-square">
-          <img
-            src={product.images?.[0]}
-            alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-          />
+    <Link
+      to={`/product/${product._id}`}
+      className="group block bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-xl overflow-hidden hover:border-brand-text/30 dark:hover:border-white/30 transition-all duration-200"
+    >
+      {/* Product Image Container */}
+      <div className="relative aspect-square w-full overflow-hidden bg-brand-bg dark:bg-brand-dark">
+        <img
+          src={product.images?.[0] || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"}
+          alt={product.name}
+          loading="lazy"
+          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+        />
 
-          {/* Sale Tag */}
-          {product.compareAtPrice && (
-            <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded-md text-sm font-semibold">
-              Save ${(product.compareAtPrice - product.price).toFixed(2)}
-            </div>
-          )}
-
-          {/* Hover Buttons */}
-          <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            {/* Wishlist Button */}
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={handleToggleWishlist}
-              className={`p-2 rounded-full backdrop-blur-sm transition-colors ${
-                isInWishlist
-                  ? "bg-red-500 text-white hover:bg-white hover:text-red-500"
-                  : "bg-white text-black hover:bg-red-500 hover:text-white"
-              }`}
-            >
-              <Heart size={18} />
-            </motion.button>
-
-            {/* Cart Button */}
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={handleToggleCart}
-              className={`p-2 rounded-full backdrop-blur-sm transition-colors ${
-                isInCart
-                  ? "bg-blue-600 text-white hover:bg-white hover:text-blue-600"
-                  : "bg-white text-gray-700 hover:bg-blue-600 hover:text-white"
-              }`}
-            >
-              <ShoppingCart size={18} />
-            </motion.button>
+        {/* Discount Badge */}
+        {hasDiscount && (
+          <div className="absolute top-2.5 left-2.5 bg-brand-orange text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded tracking-wide shadow-sm">
+            SAVE {discountPercent}%
           </div>
+        )}
+
+        {/* Action Controls Overlay */}
+        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          {/* Wishlist Button */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.9 }}
+            onClick={handleToggleWishlist}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${
+              isInWishlist
+                ? "bg-rose-500 text-white"
+                : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
+            }`}
+            title={isInWishlist ? "Remove from wishlist" : "Save to wishlist"}
+            aria-label="Wishlist"
+          >
+            <Heart size={14} className={isInWishlist ? "fill-white" : ""} />
+          </motion.button>
+
+          {/* Quick Cart Button */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.9 }}
+            onClick={handleToggleCart}
+            disabled={product.stock < 1}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${
+              isInCart
+                ? "bg-brand-dark text-white dark:bg-brand-orange"
+                : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
+            } ${product.stock < 1 ? "opacity-40 cursor-not-allowed" : ""}`}
+            title={isInCart ? "Remove from cart" : "Quick Add to cart"}
+            aria-label="Add to cart"
+          >
+            <ShoppingBag size={14} />
+          </motion.button>
         </div>
 
-        {/* Product Info */}
-        <div className="p-4">
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-1 line-clamp-1">
-            {product.name}
-          </h3>
-
-          {/* Rating */}
-          <div className="flex items-center gap-2 mb-2">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <span
-                  key={i}
-                  className={
-                    i < Math.floor(product.rating)
-                      ? "text-yellow-400"
-                      : "text-gray-300"
-                  }
-                >
-                  ★
-                </span>
-              ))}
-            </div>
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              ({product.reviewCount})
+        {/* Out of Stock Overlay */}
+        {product.stock < 1 && (
+          <div className="absolute inset-0 bg-white/70 dark:bg-black/70 flex items-center justify-center">
+            <span className="font-mono text-xs font-bold text-red-600 uppercase tracking-widest bg-white dark:bg-black px-2.5 py-1 rounded border border-red-200">
+              Out of Stock
             </span>
           </div>
+        )}
+      </div>
 
-          {/* Price */}
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-gray-900 dark:text-white">
-              ${product.price.toFixed(2)}
+      {/* Product Information */}
+      <div className="p-3.5 space-y-1.5">
+        {/* Brand & Category */}
+        <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-brand-muted dark:text-brand-dark-muted">
+          <span className="truncate">{product.brand || "UrbanVolt"}</span>
+          <span className="truncate ml-2">{product.category}</span>
+        </div>
+
+        {/* Product Title */}
+        <h3 className="font-heading font-semibold text-sm text-brand-text dark:text-brand-bg line-clamp-1 group-hover:text-brand-orange transition-colors">
+          {product.name}
+        </h3>
+
+        {/* Rating & Review Count */}
+        <div className="flex items-center gap-1.5 text-xs text-brand-muted dark:text-brand-dark-muted">
+          <div className="flex items-center text-amber-500">
+            <Star size={12} className="fill-amber-400 text-amber-400" />
+            <span className="ml-1 font-mono font-medium text-xs text-brand-text dark:text-brand-bg">
+              {Number(product.rating || 0).toFixed(1)}
             </span>
-            {product.compareAtPrice && (
-              <span className="text-sm text-gray-500 line-through">
-                ${product.compareAtPrice.toFixed(2)}
-              </span>
-            )}
           </div>
+          <span className="text-[11px] font-mono">({product.reviewCount || 0})</span>
+        </div>
 
-          {/* Low Stock */}
-          {product.stock < 10 && (
-            <p className="text-sm text-red-500 mt-2">
-              Only {product.stock} left in stock!
-            </p>
+        {/* Price & Savings */}
+        <div className="flex items-baseline gap-2 pt-1">
+          <span className="font-mono font-bold text-base text-brand-text dark:text-brand-bg">
+            ${Number(product.price).toFixed(2)}
+          </span>
+          {hasDiscount && (
+            <span className="font-mono text-xs text-brand-muted dark:text-brand-dark-muted line-through">
+              ${Number(product.compareAtPrice).toFixed(2)}
+            </span>
           )}
         </div>
-      </Card>
+      </div>
     </Link>
   );
 };

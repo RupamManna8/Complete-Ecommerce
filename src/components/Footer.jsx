@@ -1,132 +1,198 @@
-import { ShoppingBag, Facebook, Twitter, Instagram, Github } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ShieldCheck, Truck, RotateCcw, CreditCard } from "lucide-react";
 
 export const Footer = () => {
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !newsletterEmail.includes("@")) return;
+    setSubscribed(true);
+    setNewsletterEmail("");
+    setTimeout(() => setSubscribed(false), 5000);
+  };
+
   return (
-    <footer className="bg-gray-100 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 ">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <ShoppingBag className="text-blue-600 dark:text-blue-400" size={24} />
-              <span className="text-xl font-bold text-gray-900 dark:text-white">ShopHub</span>
+    <footer className="bg-brand-dark text-white border-t border-brand-dark-border mt-auto">
+      {/* Top Value Assurance Ribbon */}
+      <div className="border-b border-brand-dark-border py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-brand-orange">
+                <Truck size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold tracking-tight">Express Shipping</p>
+                <p className="text-xs text-brand-dark-muted">Dispatched in under 24 hours</p>
+              </div>
             </div>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Your one-stop shop for quality t-shirts, pants, and electronics. Shop with confidence.
-            </p>
-          </div>
 
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Shop</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  to="/products/tshirts"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  T-Shirts
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products/pants"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  Pants
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products/electronics"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  Electronics
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  All Products
-                </Link>
-              </li>
-            </ul>
-          </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-brand-orange">
+                <ShieldCheck size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold tracking-tight">Secure Payments</p>
+                <p className="text-xs text-brand-dark-muted">256-bit encrypted checkout</p>
+              </div>
+            </div>
 
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Customer Service</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  to="/contact"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/shipping"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  Shipping Info
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/returns"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  Returns
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/faq"
-                  className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm transition-colors"
-                >
-                  FAQ
-                </Link>
-              </li>
-            </ul>
-          </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-brand-orange">
+                <RotateCcw size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold tracking-tight">Seamless Returns</p>
+                <p className="text-xs text-brand-dark-muted">Hassle-free 14-day policy</p>
+              </div>
+            </div>
 
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Follow Us</h3>
-            <div className="flex gap-4">
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <Facebook size={20} />
-              </a>
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <Twitter size={20} />
-              </a>
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <Instagram size={20} />
-              </a>
-              <a
-                href="#"
-                className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <Github size={20} />
-              </a>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-brand-orange">
+                <CreditCard size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold tracking-tight">Razorpay & COD</p>
+                <p className="text-xs text-brand-dark-muted">Online cards, UPI & Cash on Delivery</p>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-800">
-          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
-            &copy; {new Date().getFullYear()} ShopHub. All rights reserved.
-          </p>
+      {/* Main Footer Links */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+          {/* Brand Col */}
+          <div className="md:col-span-4 space-y-4">
+            <Link to="/" className="inline-flex items-center gap-2 group">
+              <div className="w-7 h-7 rounded-md bg-brand-orange text-white flex items-center justify-center font-heading font-black text-xs tracking-wider">
+                UV
+              </div>
+              <span className="font-heading font-extrabold text-xl tracking-tight text-white">
+                URBAN<span className="text-brand-orange">VOLT</span>
+              </span>
+            </Link>
+            <p className="text-sm text-brand-dark-muted leading-relaxed max-w-sm">
+              Engineered retail for the contemporary lifestyle. Delivering premium apparel, everyday streetwear, and high-performance electronics with uncompromising speed.
+            </p>
+            <div className="pt-2">
+              <span className="font-mono text-xs text-brand-dark-muted uppercase tracking-wider">
+                Storefront Edition 2.0 • Active
+              </span>
+            </div>
+          </div>
+
+          {/* Shop Links */}
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-orange">
+              Collections
+            </h4>
+            <ul className="space-y-2 text-sm text-brand-dark-muted">
+              <li>
+                <Link to="/products/tshirts" className="hover:text-white transition-colors">
+                  T-Shirts & Tops
+                </Link>
+              </li>
+              <li>
+                <Link to="/products/pants" className="hover:text-white transition-colors">
+                  Pants & Bottoms
+                </Link>
+              </li>
+              <li>
+                <Link to="/products/electronics" className="hover:text-white transition-colors">
+                  Electronics & Tech
+                </Link>
+              </li>
+              <li>
+                <Link to="/products?sort=featured" className="hover:text-white transition-colors">
+                  Featured Drops
+                </Link>
+              </li>
+              <li>
+                <Link to="/products" className="hover:text-white transition-colors">
+                  Full Catalog
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Customer Support */}
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-orange">
+              Support
+            </h4>
+            <ul className="space-y-2 text-sm text-brand-dark-muted">
+              <li>
+                <Link to="/history" className="hover:text-white transition-colors">
+                  Order Tracking
+                </Link>
+              </li>
+              <li>
+                <Link to="/profile" className="hover:text-white transition-colors">
+                  Delivery Addresses
+                </Link>
+              </li>
+              <li>
+                <Link to="/cart" className="hover:text-white transition-colors">
+                  Shopping Cart
+                </Link>
+              </li>
+              <li>
+                <Link to="/wishlist" className="hover:text-white transition-colors">
+                  Saved Wishlist
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Newsletter Subscription */}
+          <div className="md:col-span-4 space-y-3">
+            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-orange">
+              Newsletter
+            </h4>
+            <p className="text-sm text-brand-dark-muted">
+              Subscribe for early access to curated product drops and private seasonal releases.
+            </p>
+
+            <form onSubmit={handleSubscribe} className="space-y-2">
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  required
+                  className="flex-1 px-3.5 py-2 text-sm bg-white/[0.05] border border-brand-dark-border rounded-lg text-white placeholder:text-brand-dark-muted focus:outline-none focus:border-brand-orange"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>Join</span>
+                  <ArrowRight size={14} />
+                </button>
+              </div>
+              {subscribed && (
+                <p className="text-xs text-emerald-400 font-medium">
+                  ✓ Thank you for subscribing to UrbanVolt updates.
+                </p>
+              )}
+            </form>
+          </div>
+        </div>
+
+        {/* Bottom Legal / Copyright */}
+        <div className="border-t border-brand-dark-border mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-dark-muted font-mono">
+          <p>© {new Date().getFullYear()} UrbanVolt Inc. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <span className="hover:text-white transition-colors cursor-pointer">Privacy Policy</span>
+            <span className="hover:text-white transition-colors cursor-pointer">Terms of Service</span>
+            <span className="hover:text-white transition-colors cursor-pointer">Security Audit</span>
+          </div>
         </div>
       </div>
     </footer>

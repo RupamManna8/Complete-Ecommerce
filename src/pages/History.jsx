@@ -1,17 +1,22 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Package } from "lucide-react";
+import { Package, Truck, CheckCircle2, Clock, MapPin, CreditCard, ChevronRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { Badge } from "../components/ui/Badge.jsx";
+import { Button } from "../components/ui/Button.jsx";
+import { BrandLoader } from "../components/ui/BrandLoader.jsx";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 export const History = () => {
   const { serverUrl } = useAuth();
   const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   // Fetch order history
   const fetchHistory = async () => {
+    setLoading(true);
     try {
       const res = await axios.get(`${serverUrl}/api/user/history`, {
         withCredentials: true,
@@ -19,160 +24,206 @@ export const History = () => {
       setHistory(res.data || []);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Status color helper
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "Delivered":
-        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
-      case "Shipped":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
-      case "Processing":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300";
-    }
-  };
-
-  const claculateOrderStatus = (order) => {
-    const datLeft = Math.floor(
+  const calculateOrderStatus = (order) => {
+    if (!order.deliveryDate) return "Processing";
+    const daysLeft = Math.floor(
       (new Date(order.deliveryDate) - new Date()) / (1000 * 60 * 60 * 24)
     );
-    if (datLeft < 0) {
+    if (daysLeft < 0) {
       return "Delivered";
-    } else if (datLeft <= 3 && datLeft >= 0) {
+    } else if (daysLeft <= 3 && daysLeft >= 0) {
       return "Shipped";
     } else {
       return "Processing";
     }
   };
 
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case "Delivered":
+        return <Badge variant="success">Delivered</Badge>;
+      case "Shipped":
+        return <Badge variant="brand">Shipped</Badge>;
+      case "Processing":
+      default:
+        return <Badge variant="warning">Processing</Badge>;
+    }
+  };
+
   useEffect(() => {
     fetchHistory();
-  }, []);
+  }, [serverUrl]);
+
+  if (loading) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center">
+        <BrandLoader size="lg" message="Loading your order history..." />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <motion.h1
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="text-4xl font-bold text-gray-900 dark:text-white mb-8"
-      >
-        Order History
-      </motion.h1>
-
-      <div className="space-y-6">
-        {history.length > 0 ? (
-          history.map((order, index) => (
-            <motion.div
-              key={order.orderId}
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: index * 0.1 }}
-              className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 max-w-full"
-            >
-              {/* Order Header */}
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2">
-                <div className="flex flex-col">
-                  <p className="font-semibold text-gray-900 dark:text-white">
-                    Order ID: {order.orderId}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Oreder Date: {new Date(order.orderDate).toLocaleString()}
-                  </p>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-sm font-medium mt-2 sm:mt-0 ${getStatusColor(
-                    claculateOrderStatus(order)
-                  )}`}
-                >
-                  Order Status: {claculateOrderStatus(order)}
-                </span>
-              </div>
-
-              {/* Products Table */}
-              <div className="overflow-x-auto mt-2">
-                <table className="min-w-full text-sm text-left text-gray-600 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700">
-                  <thead>
-                    <tr>
-                      <th className="px-2 py-1">Product</th>
-                      <th className="px-2 py-1">Quantity</th>
-                      <th className="px-2 py-1">Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {order.products.map((p, i) => (
-                      <tr
-                        key={i}
-                        className="border-b border-gray-200 dark:border-gray-700"
-                      >
-                        <td className="px-2 py-1 flex items-center gap-2">
-                          <img
-                            src={p.picture}
-                            alt={p.name}
-                            className="w-12 h-12 object-cover rounded-md border border-gray-300 dark:border-gray-600"
-                            onClick={() => navigate(`/product/${p.product}`)}
-                          />
-                          <span className="truncate">{p.name}</span>
-                        </td>
-                        <td className="px-2 py-1">{p.quantity}</td>
-                        <td className="px-2 py-1">${p.price.toFixed(2)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Payment & Total */}
-              <div className="flex justify-between items-center mt-2 text-sm sm:text-base">
-                <p className="text-gray-600 dark:text-gray-400">
-                  Payment: {order.paymentMode}
-                </p>
-                <p className="font-bold text-gray-900 dark:text-white">
-                  Total: $
-                  {order.products
-                    .reduce((sum, p) => sum + p.price * p.quantity, 0)
-                    .toFixed(2)}
-                </p>
-              </div>
-              <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
-                Payment Status:{" "}
-                {order.paymentId.length > 10 ? "Paid" : "Pending"}
-              </p>
-              {order.paymentId.length > 10 && (
-                <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
-                  Payment ID: {order.paymentId}
-                </p>
-              )}
-              {/* Delivery Date */}
-              {order.deliveryDate && (
-                <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
-                  Delivery: {new Date(order.deliveryDate).toLocaleDateString()}
-                </p>
-              )}
-              {/*shipping address */}
-              {order.shippingAddress && (
-                <div className="mt-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    Shipping Address
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Phone: {order.shippingAddress.phone}, City:{" "}
-                    {order.shippingAddress.city}, Street:{" "}
-                    {order.shippingAddress.street}, Zipcode:{" "}
-                    {order.shippingAddress.pincode}, State:{" "}
-                    {order.shippingAddress.state}
-                  </p>
-                </div>
-              )}
-            </motion.div>
-          ))
-        ) : (
-          <p className="text-gray-500 dark:text-gray-400">No orders yet.</p>
-        )}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
+        <div>
+          <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
+            Past Transactions
+          </span>
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
+            Order History
+          </h1>
+        </div>
+        <span className="text-xs font-mono text-brand-muted">
+          {history.length} {history.length === 1 ? "order recorded" : "orders recorded"}
+        </span>
       </div>
+
+      {history.length === 0 ? (
+        <div className="max-w-md mx-auto text-center py-16">
+          <div className="w-16 h-16 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border flex items-center justify-center text-brand-muted mx-auto mb-4">
+            <Package size={28} />
+          </div>
+          <h3 className="font-heading text-xl font-bold text-brand-text dark:text-brand-bg mb-2">
+            No Orders Placed Yet
+          </h3>
+          <p className="text-xs text-brand-muted mb-6 leading-relaxed">
+            When you purchase items on UrbanVolt, your delivery timelines and receipt details will appear here.
+          </p>
+          <Link to="/products">
+            <Button variant="primary">Start Exploring</Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {history.map((order, index) => {
+            const status = calculateOrderStatus(order);
+            const orderTotal = (order.products || []).reduce(
+              (sum, p) => sum + (p.price || 0) * (p.quantity || 1),
+              0
+            );
+
+            return (
+              <motion.div
+                key={order.orderId || index}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className="rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border p-6 shadow-sm"
+              >
+                {/* Order Top Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border dark:border-brand-dark-border">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono text-xs uppercase tracking-wider text-brand-muted">
+                      Order ID:
+                    </span>
+                    <span className="font-mono font-bold text-sm text-brand-text dark:text-brand-bg">
+                      {order.orderId}
+                    </span>
+                    <span className="text-brand-muted text-xs">•</span>
+                    <span className="text-xs font-mono text-brand-muted">
+                      {order.orderDate ? new Date(order.orderDate).toLocaleDateString() : "Recent"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {getStatusBadge(status)}
+                    <span className="font-mono text-lg font-bold text-brand-text dark:text-brand-bg">
+                      ${orderTotal.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Products List */}
+                <div className="py-4 space-y-3">
+                  {(order.products || []).map((p, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center gap-4 py-2 border-b border-brand-border/40 dark:border-brand-dark-border/40 last:border-b-0"
+                    >
+                      <img
+                        src={p.picture || "/placeholder.png"}
+                        alt={p.name}
+                        onClick={() => p.product && navigate(`/product/${p.product}`)}
+                        className="w-14 h-14 rounded-xl object-cover bg-brand-border/20 border border-brand-border dark:border-brand-dark-border cursor-pointer flex-shrink-0 hover:opacity-80 transition-opacity"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h4
+                          onClick={() => p.product && navigate(`/product/${p.product}`)}
+                          className="font-heading text-sm font-bold text-brand-text dark:text-brand-bg truncate cursor-pointer hover:text-brand-orange transition-colors"
+                        >
+                          {p.name}
+                        </h4>
+                        <div className="font-mono text-xs text-brand-muted mt-0.5">
+                          Qty: {p.quantity} × ${p.price?.toFixed(2)}
+                        </div>
+                      </div>
+                      <div className="font-mono text-sm font-semibold text-brand-text dark:text-brand-bg text-right">
+                        ${((p.price || 0) * (p.quantity || 1)).toFixed(2)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Order Footer Info (Address, Payment, Delivery) */}
+                <div className="pt-4 border-t border-brand-border dark:border-brand-dark-border grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  {/* Delivery Timeline */}
+                  <div>
+                    <span className="font-mono uppercase tracking-wider text-brand-muted block mb-1">
+                      Estimated Delivery
+                    </span>
+                    <p className="font-semibold text-brand-text dark:text-brand-bg">
+                      {order.deliveryDate
+                        ? new Date(order.deliveryDate).toLocaleDateString(undefined, {
+                            weekday: "short",
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })
+                        : "Within 5-7 business days"}
+                    </p>
+                  </div>
+
+                  {/* Payment Details */}
+                  <div>
+                    <span className="font-mono uppercase tracking-wider text-brand-muted block mb-1">
+                      Payment Mode
+                    </span>
+                    <p className="font-semibold text-brand-text dark:text-brand-bg">
+                      {order.paymentMode === "Online" ? "Razorpay Gateway" : "Cash on Delivery (COD)"}
+                    </p>
+                    {order.paymentId && order.paymentId.length > 10 && (
+                      <span className="font-mono text-[11px] text-brand-muted block mt-0.5">
+                        Ref: {order.paymentId}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Shipping Destination */}
+                  {order.shippingAddress && (
+                    <div>
+                      <span className="font-mono uppercase tracking-wider text-brand-muted block mb-1">
+                        Destination
+                      </span>
+                      <p className="text-brand-text dark:text-brand-bg truncate">
+                        {order.shippingAddress.street}, {order.shippingAddress.city},{" "}
+                        {order.shippingAddress.state} - {order.shippingAddress.pincode}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
+
+export default History;

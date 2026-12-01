@@ -9,39 +9,43 @@ export const Button = ({
   disabled = false,
   type = 'button',
   fullWidth = false,
+  ...props
 }) => {
   const baseStyles =
-    'font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
+    'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 select-none';
 
   const variants = {
     primary:
-      'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600',
+      'bg-brand-orange text-white hover:bg-brand-orange-hover active:bg-brand-orange shadow-sm',
     secondary:
-      'bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600',
+      'bg-brand-dark text-white hover:bg-black active:bg-brand-dark dark:bg-brand-surface dark:text-brand-dark dark:hover:bg-brand-bg shadow-sm',
     outline:
-      'border-2 border-blue-600 text-blue-600 hover:bg-blue-50 focus:ring-blue-500 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-900/20',
+      'border border-brand-border text-brand-text hover:bg-black/[0.03] active:bg-black/[0.06] dark:border-brand-dark-border dark:text-brand-bg dark:hover:bg-white/[0.04]',
     ghost:
-      'text-gray-700 hover:bg-gray-100 focus:ring-gray-500 dark:text-gray-300 dark:hover:bg-gray-800',
+      'text-brand-text hover:bg-black/[0.04] active:bg-black/[0.08] dark:text-brand-bg dark:hover:bg-white/[0.05]',
+    danger:
+      'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-sm',
   };
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-4 py-2 text-base',
-    lg: 'px-6 py-3 text-lg',
+    sm: 'px-3 py-1.5 text-xs rounded-md gap-1.5',
+    md: 'px-4 py-2 text-sm rounded-lg gap-2',
+    lg: 'px-6 py-3 text-base rounded-lg gap-2.5',
+    icon: 'p-2 rounded-lg',
   };
 
-  const disabledStyles = 'opacity-50 cursor-not-allowed';
+  const disabledStyles = 'opacity-40 cursor-not-allowed pointer-events-none';
 
   return (
     <motion.button
-      whileHover={!disabled ? { scale: 1.02 } : {}}
       whileTap={!disabled ? { scale: 0.98 } : {}}
       onClick={onClick}
       disabled={disabled}
       type={type}
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${
+      className={`${baseStyles} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${
         disabled ? disabledStyles : ''
       } ${fullWidth ? 'w-full' : ''} ${className}`}
+      {...props}
     >
       {children}
     </motion.button>

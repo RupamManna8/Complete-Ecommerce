@@ -1,4 +1,6 @@
-import { motion } from "framer-motion";
+import { useState, useRef, useContext, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ShoppingCart,
   Heart,
@@ -6,55 +8,51 @@ import {
   Menu,
   X,
   Search,
-  HomeIcon,
   Sun,
   Moon,
+  ChevronDown,
   ShoppingBag,
+  Package,
+  LogOut,
 } from "lucide-react";
-
-import { Link, useNavigate } from "react-router-dom";
-import { useContext, useState, useRef } from "react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { useToast } from "./ui/Toast.jsx";
-
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
-  const { user, logout, cartItems, wishlistItems,theme,updateTheme} = useContext(AuthContext);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
+  const { user, logout, cartItems, wishlistItems, theme, updateTheme } =
+    useContext(AuthContext);
+
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
+
+  const hoverTimeout = useRef(null);
+  const userMenuTimeout = useRef(null);
+
+  // Close menus on route change
+  useEffect(() => {
+    setIsMenuOpen(false);
+    setShowCategories(false);
+    setShowUserMenu(false);
+  }, [location.pathname]);
+
   const categories = [
-    {
-      name: "T-Shirts",
-      slug: "tshirts",
-      image:
-        "https://images.pexels.com/photos/2613260/pexels-photo-2613260.jpeg?auto=compress&cs=tinysrgb&w=400",
-    },
-    {
-      name: "Pants",
-      slug: "pants",
-      image:
-        "https://images.pexels.com/photos/1346187/pexels-photo-1346187.jpeg?auto=compress&cs=tinysrgb&w=400",
-    },
-    {
-      name: "Electronics",
-      slug: "electronics",
-      image:
-        "https://images.pexels.com/photos/3825517/pexels-photo-3825517.jpeg?auto=compress&cs=tinysrgb&w=400",
-    },
+    { name: "T-Shirts & Tops", slug: "tshirts", description: "Everyday essentials & graphic tees" },
+    { name: "Pants & Trousers", slug: "pants", description: "Tailored chinos, denim & bottoms" },
+    { name: "Electronics & Tech", slug: "electronics", description: "Gadgets, audio & power essentials" },
   ];
 
-
-
- 
   const handleCartClick = () => {
     if (user) {
       navigate("/cart");
     } else {
       showToast("Please login to view your cart.", "info");
+      navigate("/login");
     }
-    setIsMenuOpen(false);
   };
 
   const handleWishlistClick = () => {
@@ -62,289 +60,399 @@ export const Navbar = () => {
       navigate("/wishlist");
     } else {
       showToast("Please login to view your wishlist.", "info");
+      navigate("/login");
     }
-    setIsMenuOpen(false);
   };
 
-  // 🧠 hover delay fix using ref
-  const hoverTimeout = useRef(null);
+  const totalCartCount = cartItems.reduce(
+    (total, item) => total + (item.productQuantity || 1),
+    0
+  );
 
   return (
-    <motion.div
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 1 }}
-      className="sticky z-30 top-3 flex justify-center items-center"
-    >
-      <nav className={`${window.innerWidth < 900 ? "w-[85%]" : "w-[60%]"} rounded-3xl bg-gradient-to-b from-slate-50 to-blue-50 dark:from-gray-800 dark:to-blue-400 backdrop-blur-lg border-b border-gray-200 dark:border-gray-400`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* ---------- LEFT SECTION ---------- */}
-            <div className="flex items-center gap-8">
-              <Link to="/" className="flex items-center gap-2" onClick={()=>setIsMenuOpen(false)}>
-                <img
-                  src="/logo1.png"
-                  alt="Logo"
-                  className="h-[50px] w-[50px] rounded-full object-cover"
-                />
-                <span className="text-2xl font-bold text-gray-900 dark:text-white">
-                  urbanVolt
-                </span>
-              </Link>
-
-              {/* Categories + All Products */}
-              <div className="hidden md:flex items-center gap-6">
-                {/* ---------- CATEGORIES DROPDOWN ---------- */}
-                <div
-                  className="relative"
-                  onMouseEnter={() => {
-                    clearTimeout(hoverTimeout.current);
-                    setShowCategories(true);
-                  }}
-                  onMouseLeave={() => {
-                    hoverTimeout.current = setTimeout(
-                      () => setShowCategories(false),
-                      200 // delay 200ms prevents flicker
-                    );
-                  }}
-                >
-                  <button className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
-                    Categories
-                  </button>
-
-                  {showCategories && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50"
-                      onMouseEnter={() => {
-                        clearTimeout(hoverTimeout.current);
-                        setShowCategories(true);
-                      }}
-                      onMouseLeave={() => {
-                        hoverTimeout.current = setTimeout(
-                          () => setShowCategories(false),
-                          200
-                        );
-                      }}
-                    >
-                      {categories.map((category) => (
-                        <Link
-                          key={category.slug}
-                          to={`/products/${category.slug}`}
-                          className="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                          onClick={() => setShowCategories(false)}
-                        >
-                          {category.name}
-                        </Link>
-                      ))}
-                    </motion.div>
-                  )}
-                </div>
-
-                <Link
-                  to="/products"
-                  className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors"
-                >
-                  All Products
-                </Link>
+    <header className="sticky top-0 z-40 w-full bg-brand-surface/90 dark:bg-brand-dark/90 backdrop-blur-md border-b border-brand-border dark:border-brand-dark-border transition-theme">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* ================= LEFT: BRAND WORDMARK ================= */}
+          <div className="flex items-center gap-8">
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded"
+            >
+              <div className="w-8 h-8 rounded-lg bg-brand-dark text-white dark:bg-brand-surface dark:text-brand-dark flex items-center justify-center font-heading font-black text-sm tracking-wider shadow-sm group-hover:scale-105 transition-transform">
+                UV
               </div>
-            </div>
+              <span className="font-heading font-extrabold text-xl tracking-tight text-brand-text dark:text-brand-bg">
+                URBAN<span className="text-brand-orange">VOLT</span>
+              </span>
+            </Link>
 
-            {/* ---------- RIGHT SECTION ---------- */}
-            <div className="hidden md:flex items-center gap-4">
+            {/* ================= DESKTOP NAVIGATION ================= */}
+            <nav className="hidden md:flex items-center gap-1" aria-label="Main Navigation">
               <Link
                 to="/"
-                className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                title="Home"
+                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${location.pathname === "/"
+                    ? "text-brand-orange font-semibold"
+                    : "text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                  }`}
               >
-                <HomeIcon size={20} />
+                Home
               </Link>
 
-              <button
-                onClick={()=>updateTheme()}
-                className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                title= {theme === "light"? "Dark Mode" : "Light Mode"}
+              <Link
+                to="/products"
+                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${location.pathname === "/products" && !location.search
+                    ? "text-brand-orange font-semibold"
+                    : "text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                  }`}
               >
-                {theme === "light" ? <Moon size={22} /> : <Sun size={22} />}
-              </button>
+                Catalog
+              </Link>
 
+              {/* Categories Dropdown */}
               <div
-                onClick={handleWishlistClick}
-                className="relative p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                title="Wishlist"
+                className="relative"
+                onMouseEnter={() => {
+                  clearTimeout(hoverTimeout.current);
+                  setShowCategories(true);
+                }}
+                onMouseLeave={() => {
+                  hoverTimeout.current = setTimeout(() => setShowCategories(false), 180);
+                }}
               >
-                <Heart size={20} />
-                {wishlistItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {wishlistItems.length}
-                  </span>
-                )}
+                <button
+                  type="button"
+                  className={`flex items-center gap-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${location.pathname.startsWith("/products/")
+                      ? "text-brand-orange font-semibold"
+                      : "text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                    }`}
+                  aria-expanded={showCategories}
+                >
+                  <span>Categories</span>
+                  <ChevronDown size={14} className={`transition-transform duration-200 ${showCategories ? "rotate-180" : ""}`} />
+                </button>
+
+                <AnimatePresence>
+                  {showCategories && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full left-0 mt-1.5 w-64 bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-xl shadow-xl p-2 z-50"
+                    >
+                      {categories.map((cat) => (
+                        <Link
+                          key={cat.slug}
+                          to={`/products/${cat.slug}`}
+                          className="block px-3 py-2.5 rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark transition-colors group"
+                        >
+                          <div className="text-sm font-medium text-brand-text dark:text-brand-bg group-hover:text-brand-orange transition-colors">
+                            {cat.name}
+                          </div>
+                          <div className="text-xs text-brand-muted dark:text-brand-dark-muted">
+                            {cat.description}
+                          </div>
+                        </Link>
+                      ))}
+                      <div className="border-t border-brand-border dark:border-brand-dark-border my-1.5 pt-1.5">
+                        <Link
+                          to="/products"
+                          className="block px-3 py-1.5 text-xs font-semibold text-brand-orange hover:underline"
+                        >
+                          View Full Catalog →
+                        </Link>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
-              <div
-                onClick={handleCartClick}
-                className="relative p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                title="Cart"
+              <Link
+                to="/products?sort=featured"
+                className="px-3 py-1.5 text-sm font-medium text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg hover:bg-black/[0.03] dark:hover:bg-white/[0.04] rounded-md transition-colors"
               >
-                <ShoppingCart size={20} />
-                {cartItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {cartItems.length}
-                  </span>
-                )}
-              </div>
+                Featured
+              </Link>
+            </nav>
+          </div>
 
-              {user ? (
-                <div className="relative group">
-                  <button className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                   title={`${user.name}`}
-                  >
-                     { user.picture ? <img src={user.picture} className="h-[30px] w-[30px] object-cover rounded-full text-gray-700 dark:text-gray-300 transition-colors "/> : <User size={20} /> }
-                  </button>
-                  <div className="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                    <Link
-                      to="/profile"
-                      className="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    >
-                      My Profile
-                    </Link>
-                    <button
-                      onClick={() => {
-                        logout();
-                        navigate("/");
-                      }}
-                      className="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    >
-                      Logout
-                    </button>
-                    <Link
-                      to="/history"
-                      className="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    >
-                      My Orders
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <Link to="/login">
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    Login
-                  </motion.button>
-                </Link>
-              )}
-            </div>
-
-            {/* ---------- MOBILE MENU BUTTON ---------- */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 text-gray-700 dark:text-gray-300"
+          {/* ================= RIGHT: ACTIONS & ACCOUNT ================= */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Search Button */}
+            <Link
+              to="/products"
+              className="p-2 text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+              title="Search catalog"
+              aria-label="Search catalog"
             >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              <Search size={19} />
+            </Link>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={updateTheme}
+              className="p-2 text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+              title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              aria-label="Toggle color theme"
+            >
+              {theme === "light" ? <Moon size={19} /> : <Sun size={19} className="text-amber-400" />}
+            </button>
+
+            {/* Wishlist Button with Badge */}
+            <button
+              type="button"
+              onClick={handleWishlistClick}
+              className="relative p-2 text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+              title="Saved items"
+              aria-label={`Wishlist (${wishlistItems.length} items)`}
+            >
+              <Heart size={19} />
+              {wishlistItems.length > 0 && (
+                <span className="absolute top-1 right-1 font-mono text-[10px] font-bold bg-brand-orange text-white rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center leading-none">
+                  {wishlistItems.length}
+                </span>
+              )}
+            </button>
+
+            {/* Shopping Cart Button with Badge */}
+            <button
+              type="button"
+              onClick={handleCartClick}
+              className="relative p-2 text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+              title="Shopping Cart"
+              aria-label={`Shopping cart (${totalCartCount} items)`}
+            >
+              <ShoppingBag size={19} />
+              {totalCartCount > 0 && (
+                <span className="absolute top-1 right-1 font-mono text-[10px] font-bold bg-brand-dark text-white dark:bg-brand-orange rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center leading-none">
+                  {totalCartCount}
+                </span>
+              )}
+            </button>
+
+            <div className="h-4 w-px bg-brand-border dark:bg-brand-dark-border mx-1 hidden sm:block" />
+
+            {/* User Account / Profile Dropdown */}
+            {user ? (
+              <div
+                className="relative hidden sm:block"
+                onMouseEnter={() => {
+                  clearTimeout(userMenuTimeout.current);
+                  setShowUserMenu(true);
+                }}
+                onMouseLeave={() => {
+                  userMenuTimeout.current = setTimeout(() => setShowUserMenu(false), 200);
+                }}
+              >
+                <button
+                  type="button"
+                  className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors focus:outline-none"
+                  aria-expanded={showUserMenu}
+                  aria-label="User menu"
+                >
+                  {user.picture ? (
+                    <img
+                      src={user.picture}
+                      alt={user.name || "User"}
+                      className="w-7 h-7 rounded-full object-cover border border-brand-border dark:border-brand-dark-border"
+                    />
+                  ) : (
+                    <div className="w-7 h-7 rounded-full bg-brand-orange/10 text-brand-orange flex items-center justify-center font-semibold text-xs">
+                      {user.name ? user.name.charAt(0).toUpperCase() : <User size={14} />}
+                    </div>
+                  )}
+                  <span className="text-xs font-medium text-brand-text dark:text-brand-bg max-w-[100px] truncate">
+                    {user.name?.split(" ")[0] || "Account"}
+                  </span>
+                  <ChevronDown size={12} className="text-brand-muted" />
+                </button>
+
+                <AnimatePresence>
+                  {showUserMenu && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full right-0 mt-1.5 w-52 bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-xl shadow-xl py-1.5 z-50 text-sm"
+                    >
+                      <div className="px-3.5 py-2 border-b border-brand-border dark:border-brand-dark-border">
+                        <p className="text-xs font-semibold text-brand-text dark:text-brand-bg truncate">
+                          {user.name}
+                        </p>
+                        <p className="text-[11px] text-brand-muted dark:text-brand-dark-muted truncate">
+                          {user.email}
+                        </p>
+                      </div>
+
+                      <Link
+                        to="/profile"
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-brand-text dark:text-brand-bg hover:bg-brand-bg dark:hover:bg-brand-dark transition-colors"
+                      >
+                        <User size={15} className="text-brand-muted" />
+                        <span>Profile & Addresses</span>
+                      </Link>
+
+                      <Link
+                        to="/history"
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-brand-text dark:text-brand-bg hover:bg-brand-bg dark:hover:bg-brand-dark transition-colors"
+                      >
+                        <Package size={15} className="text-brand-muted" />
+                        <span>Orders & Purchases</span>
+                      </Link>
+
+                      <div className="border-t border-brand-border dark:border-brand-dark-border my-1" />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          navigate("/");
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
+                      >
+                        <LogOut size={15} />
+                        <span>Sign Out</span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <div className="hidden sm:flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-text dark:text-brand-bg hover:text-brand-orange transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/signup"
+                  className="px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider bg-brand-dark text-white dark:bg-brand-surface dark:text-brand-dark rounded-md hover:bg-brand-orange dark:hover:bg-brand-orange dark:hover:text-white transition-colors"
+                >
+                  Join
+                </Link>
+              </div>
+            )}
+
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="p-2 text-brand-text dark:text-brand-bg md:hidden rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+              aria-label="Toggle navigation drawer"
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
+      </div>
 
-        {/* ---------- MOBILE MENU ---------- */}
+      {/* ================= MOBILE NAVIGATION DRAWER ================= */}
+      <AnimatePresence>
         {isMenuOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="md:hidden border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="md:hidden border-t border-brand-border dark:border-brand-dark-border bg-brand-surface dark:bg-brand-dark-card overflow-hidden"
           >
-            <div className="px-4 py-4 space-y-3">
-              <Link
-                to="/products"
-                onClick={() => setIsMenuOpen(false)}
-                className="block text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-              >
-                All Products
-              </Link>
-              {categories.map((category) => (
+            <div className="px-4 py-5 space-y-4">
+              <nav className="flex flex-col gap-1 text-sm font-medium">
                 <Link
-                  key={category.slug}
-                  to={`/products/${category.slug}`}
-                  className="block text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-                  onClick={() => setIsMenuOpen(false)}
+                  to="/"
+                  className="px-3 py-2 rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
                 >
-                  {category.name}
+                  Home
                 </Link>
-              ))}
-              <Link
-                to="/search"
-                className="block text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-              >
-                Search
-              </Link>
-              <div
-                onClick={handleWishlistClick}
-                className="relative p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <Heart size={20} />Wishlist
-                {wishlistItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {wishlistItems.length}
-                  </span>
+                <Link
+                  to="/products"
+                  className="px-3 py-2 rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
+                >
+                  All Products
+                </Link>
+
+                <div className="pt-2 pb-1 px-3 text-xs font-mono uppercase tracking-wider text-brand-muted">
+                  Categories
+                </div>
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.slug}
+                    to={`/products/${cat.slug}`}
+                    className="px-3 py-1.5 text-sm rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="border-t border-brand-border dark:border-brand-dark-border pt-4">
+                {user ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-3 px-3 py-2 bg-brand-bg dark:bg-brand-dark rounded-lg">
+                      <div className="w-8 h-8 rounded-full bg-brand-orange/20 text-brand-orange flex items-center justify-center font-bold text-xs">
+                        {user.name?.charAt(0) || "U"}
+                      </div>
+                      <div className="flex-1 truncate">
+                        <div className="text-sm font-semibold text-brand-text dark:text-brand-bg truncate">
+                          {user.name}
+                        </div>
+                        <div className="text-xs text-brand-muted truncate">{user.email}</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-2">
+                      <Link
+                        to="/profile"
+                        className="text-center px-3 py-2 text-xs font-semibold rounded-lg border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
+                      >
+                        Profile
+                      </Link>
+                      <Link
+                        to="/history"
+                        className="text-center px-3 py-2 text-xs font-semibold rounded-lg border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
+                      >
+                        Orders
+                      </Link>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setIsMenuOpen(false);
+                        navigate("/");
+                      }}
+                      className="w-full text-center px-3 py-2 text-xs font-semibold rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      to="/login"
+                      className="w-full text-center py-2.5 text-xs font-bold uppercase tracking-wider bg-brand-orange text-white rounded-lg"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      to="/signup"
+                      className="w-full text-center py-2 text-xs font-semibold uppercase tracking-wider text-brand-text dark:text-brand-bg border border-brand-border dark:border-brand-dark-border rounded-lg"
+                    >
+                      Create Account
+                    </Link>
+                  </div>
                 )}
               </div>
-
-              
-              <div
-                onClick={handleCartClick}
-                className="relative p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <ShoppingCart size={20} />Cart
-                {cartItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {cartItems.length}
-                  </span>
-                )}
-              </div>
-              {user ? (
-                <>
-                  <Link
-                    to="/profile"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="block text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-                  >
-                    Profile
-                  </Link>
-
-                  <button
-                    onClick={() => {
-                      logout();
-                      setIsMenuOpen(false);
-                      navigate("/");
-                    }}
-                    className="block w-full text-left text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-                  >
-                    Logout
-                  </button>
-                  <Link
-                    to="/history"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="block text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-                  >
-                    My Orders
-                  </Link>
-                </>
-              ) : (
-                <Link
-                  to="/login"
-                  className="block text-gray-700 dark:text-gray-300 hover:text-blue-600 py-2"
-                >
-                  Login
-                </Link>
-              )}
             </div>
           </motion.div>
         )}
-      </nav>
-    </motion.div>
+      </AnimatePresence>
+    </header>
   );
 };

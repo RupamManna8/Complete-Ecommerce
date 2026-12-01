@@ -1,19 +1,19 @@
 import { motion } from "framer-motion";
-import { Heart, ShoppingCart, Trash2 } from "lucide-react";
+import { Heart, ShoppingCart, Trash2, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect } from "react";
 import { AuthContext } from "../context/AuthContext";
 
 export const Wishlist = () => {
-  const { user, serverUrl, wishlistItems, setWishlistItems, cartItems } =
+  const { serverUrl, wishlistItems, setWishlistItems, cartItems, setCartItems } =
     useContext(AuthContext);
- 
-  const { showToast } = useToast();
-  const navigate = useNavigate()
 
-  // ✅ Fetch wishlist from API
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  // Fetch wishlist from API
   useEffect(() => {
     const fetchWishlist = async () => {
       try {
@@ -23,40 +23,38 @@ export const Wishlist = () => {
           credentials: "include",
         });
         const data = await res.json();
-        
-        if (res) setWishlistItems(data || []);
+        if (res.ok) setWishlistItems(data || []);
       } catch (err) {
         console.error("Error fetching wishlist:", err);
       }
     };
     fetchWishlist();
-  }, [serverUrl]);
+  }, [serverUrl, setWishlistItems]);
 
-  // ✅ Check if item is in cart
-  const isItemInCart=(itemId)=> {
-    const result  = cartItems.some((item) => item.productId === itemId);
-    
-    return  result
-  }
+  // Check if item is in cart
+  const isItemInCart = (itemId) => {
+    return cartItems.some((item) => item.productId === itemId);
+  };
 
-  // ✅ Remove item from wishlist (API)
-  const handleRemove = async (id) => {
+  // Remove item from wishlist (API)
+  const handleRemove = async (productId) => {
     try {
-      const res = await fetch(`${serverUrl}/api/user/wishlist/${id}`, {
+      const res = await fetch(`${serverUrl}/api/user/wishlist/${productId}`, {
         method: "DELETE",
         credentials: "include",
       });
       const data = await res.json();
-      if (res) {
-        setWishlistItems(data.wishlist);
+      if (res.ok) {
+        setWishlistItems(data.wishlist || []);
         showToast("Removed from wishlist", "info");
       }
     } catch (err) {
       console.error("Error removing item:", err);
+      showToast("Failed to remove item", "error");
     }
   };
 
-  // ✅ Move item to cart (API)
+  // Move item to cart (API)
   const handleMoveToCart = async (item) => {
     try {
       const cartRes = await fetch(`${serverUrl}/api/user/cart`, {
@@ -72,103 +70,139 @@ export const Wishlist = () => {
         }),
       });
 
-      if (cartRes) {
-        await handleRemove(item.id);
-        showToast("Moved to cart", "success");
+      if (cartRes.ok) {
+        const cartData = await cartRes.json();
+        if (cartData?.cart) setCartItems(cartData.cart);
+        await handleRemove(item.productId);
+        showToast("Moved item to cart", "success");
       }
     } catch (err) {
       console.error("Error moving item to cart:", err);
+      showToast("Failed to add to cart", "error");
     }
   };
 
-  // 🩶 Empty state
-  if (wishlistItems.length === 0) {
+  // Empty state
+  if (!wishlistItems || wishlistItems.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="text-center"
-        >
-          <Heart className="mx-auto text-gray-400 mb-4" size={64} />
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-            Your wishlist is empty
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">
-            Save your favorite items for later!
-          </p>
-          <Link to="/products">
-            <Button size="lg">Browse Products</Button>
-          </Link>
-        </motion.div>
+      <div className="max-w-7xl mx-auto px-4 py-20 min-h-[65vh] flex flex-col items-center justify-center text-center transition-theme">
+        <div className="w-20 h-20 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border flex items-center justify-center text-brand-muted mb-6">
+          <Heart size={36} className="stroke-[1.5]" />
+        </div>
+        <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-text dark:text-brand-bg mb-2">
+          Your Wishlist is Empty
+        </h2>
+        <p className="text-brand-muted text-sm max-w-sm mb-8 leading-relaxed">
+          Save your favorite products here so you can review and purchase them whenever you're ready.
+        </p>
+        <Link to="/products">
+          <Button variant="primary" size="lg" className="px-8 font-semibold">
+            Discover Products
+          </Button>
+        </Link>
       </div>
     );
   }
 
-  // 🩵 Wishlist items
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <motion.h1
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="text-4xl font-bold text-gray-900 dark:text-white mb-8"
-      >
-        My Wishlist
-      </motion.h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
+        <div>
+          <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
+            Saved Favorites
+          </span>
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
+            My Wishlist
+          </h1>
+        </div>
+        <span className="text-xs font-mono text-brand-muted">
+          {wishlistItems.length} {wishlistItems.length === 1 ? "saved item" : "saved items"}
+        </span>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {wishlistItems.map((item, index) => (
-          <motion.div
-            key={item._id}
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: index * 0.1 }}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden group"
-            
-          >
-            <div className="relative aspect-square"
-             onClick={()=>navigate(`/product/${item.productId}`)}
+      {/* Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {wishlistItems.map((item, index) => {
+          const inCart = isItemInCart(item.productId);
+          const price = typeof item.productPrice === "number" ? item.productPrice.toFixed(2) : "0.00";
+
+          return (
+            <motion.div
+              key={item._id || item.productId || index}
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: index * 0.05 }}
+              className="group flex flex-col rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border overflow-hidden hover:border-brand-orange/40 transition-all shadow-sm"
             >
-              <img
-                src={item.productImage}
-                alt={item.productName}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                {item.productName}
-              </h3>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-4">
-                ${item.productPrice?.toFixed(2)}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => {
-                    if (isItemInCart(item.productId))
-                      showToast("Item already in cart", "info");
-                    else {
-                      handleMoveToCart(item);
-                    }
+              {/* Image Container */}
+              <div
+                onClick={() => navigate(`/product/${item.productId}`)}
+                className="relative aspect-square cursor-pointer overflow-hidden bg-brand-border/10"
+              >
+                <img
+                  src={item.productImage || "/placeholder.png"}
+                  alt={item.productName}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemove(item.productId);
                   }}
-                  size="sm"
-                  className="flex-1"
+                  className="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-brand-dark/90 text-brand-muted hover:text-red-500 shadow-sm transition-colors"
+                  aria-label="Remove from wishlist"
                 >
-                  <ShoppingCart size={16} className="mr-2" />
-                  {isItemInCart(item.productId) ? "Already in Cart" :"Add to Cart" }
-                </Button>
-                <Button
-                  onClick={() => handleRemove(item.productId)}
-                  variant="outline"
-                  size="sm"
-                  className="text-red-500 border-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                >
-                  <Trash2 size={16} />
-                </Button>
+                  <Trash2 size={15} />
+                </button>
               </div>
-            </div>
-          </motion.div>
-        ))}
+
+              {/* Product Info & Action */}
+              <div className="p-5 flex flex-col flex-1 justify-between">
+                <div>
+                  <h3
+                    onClick={() => navigate(`/product/${item.productId}`)}
+                    className="font-heading font-bold text-sm text-brand-text dark:text-brand-bg hover:text-brand-orange cursor-pointer transition-colors line-clamp-1 mb-2"
+                  >
+                    {item.productName}
+                  </h3>
+                  <div className="font-mono text-lg font-bold text-brand-text dark:text-brand-bg mb-4">
+                    ${price}
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    onClick={() => {
+                      if (inCart) {
+                        showToast("Item is already in your cart", "info");
+                        navigate("/cart");
+                      } else {
+                        handleMoveToCart(item);
+                      }
+                    }}
+                    variant={inCart ? "secondary" : "primary"}
+                    size="sm"
+                    className="w-full text-xs font-semibold py-2.5 flex items-center justify-center gap-2"
+                  >
+                    {inCart ? (
+                      <>
+                        <span>View in Cart</span>
+                        <ArrowRight size={14} />
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart size={14} />
+                        <span>Move to Cart</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );

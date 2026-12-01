@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, XCircle, Info, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { createContext, useContext, useState, useCallback } from 'react';
 
 const ToastContext = createContext(undefined);
@@ -7,12 +7,12 @@ const ToastContext = createContext(undefined);
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
-  const showToast = useCallback((message, type) => {
+  const showToast = useCallback((message, type = 'info') => {
     const id = Math.random().toString(36).substring(7);
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    }, 3000);
+    }, 3500);
   }, []);
 
   const removeToast = (id) => {
@@ -22,7 +22,7 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed top-4 right-4 z-50 space-y-2">
+      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         <AnimatePresence>
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />
@@ -33,44 +33,49 @@ export const ToastProvider = ({ children }) => {
   );
 };
 
+export const useToast = () => {
+  const context = useContext(ToastContext);
+  if (!context) {
+    return {
+      showToast: (msg) => console.log('Toast:', msg),
+    };
+  }
+  return context;
+};
+
 const ToastItem = ({ toast, onRemove }) => {
   const icons = {
-    success: <CheckCircle className="text-green-500" size={20} />,
-    error: <XCircle className="text-red-500" size={20} />,
-    info: <Info className="text-blue-500" size={20} />,
+    success: <CheckCircle2 className="text-emerald-500 shrink-0" size={18} />,
+    error: <AlertCircle className="text-rose-500 shrink-0" size={18} />,
+    info: <Info className="text-brand-orange shrink-0" size={18} />,
   };
 
-  const backgrounds = {
-    success: 'bg-green-50 dark:bg-green-900 border-green-200 dark:border-green-800',
-    error: 'bg-red-50 dark:bg-red-900 border-red-200 dark:border-red-800',
-    info: 'bg-blue-50 dark:bg-blue-900 border-blue-200 dark:border-blue-800',
+  const borders = {
+    success: 'border-l-4 border-l-emerald-500',
+    error: 'border-l-4 border-l-rose-500',
+    info: 'border-l-4 border-l-brand-orange',
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 200, scale: 0.8 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 200, scale: 0.8 }}
-      className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg min-w-[300px] ${backgrounds[toast.type]}`}
+      initial={{ opacity: 0, y: 16, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+      className={`pointer-events-auto flex items-center gap-3 px-4 py-3 bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg shadow-lg text-sm ${
+        borders[toast.type] || borders.info
+      }`}
     >
-      {icons[toast.type]}
-      <p className="flex-1 text-sm font-medium text-gray-900 dark:text-white">
+      {icons[toast.type] || icons.info}
+      <p className="flex-1 font-medium text-brand-text dark:text-brand-bg text-xs sm:text-sm">
         {toast.message}
       </p>
       <button
+        type="button"
         onClick={() => onRemove(toast.id)}
-        className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+        className="text-brand-muted hover:text-brand-text dark:hover:text-white p-0.5 rounded transition-colors"
       >
-        <X size={16} />
+        <X size={14} />
       </button>
     </motion.div>
   );
-};
-
-export const useToast = () => {
-  const context = useContext(ToastContext);
-  if (context === undefined) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return context;
 };

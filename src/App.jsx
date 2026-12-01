@@ -67,10 +67,10 @@ const ScrollToTop = () => {
 
 /* ------------------ Layouts ------------------ */
 const MainLayout = () => (
-  <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-blue-950 transition-colors">
+  <div className="min-h-screen bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg flex flex-col transition-theme">
     <Navbar />
     <ScrollToTop />
-    <main>
+    <main className="flex-1">
       <Outlet />
     </main>
     <Footer />
@@ -78,7 +78,7 @@ const MainLayout = () => (
 );
 
 const AuthLayout = () => (
-  <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-blue-950 flex items-center justify-center">
+  <div className="min-h-screen bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg flex items-center justify-center transition-theme p-4">
     <ScrollToTop />
     <Outlet />
   </div>

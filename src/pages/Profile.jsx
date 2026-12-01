@@ -1,9 +1,22 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
-import { User, MapPin, Pencil, Trash2, Plus, Upload, Save } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  User,
+  MapPin,
+  Pencil,
+  Trash2,
+  Plus,
+  Camera,
+  Check,
+  ShieldCheck,
+  Mail,
+  Phone,
+  Building,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Input } from "../components/ui/Input.jsx";
+import { Badge } from "../components/ui/Badge.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import PinValidator from "../service/fetchAddress.js";
 import axios from "axios";
@@ -22,6 +35,7 @@ export const Profile = () => {
       setProfileImage(user.picture);
     }
   }, [user]);
+
   const [addresses, setAddresses] = useState([]);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
@@ -43,7 +57,6 @@ export const Profile = () => {
     pincode: "",
   });
 
-  // Debounce function
   const debounce = (func, delay) => {
     let timer;
     return (...args) => {
@@ -52,11 +65,10 @@ export const Profile = () => {
     };
   };
 
-  // Fetch address by pincode with debounce
   const fetchAddressByPincode = async (pincode) => {
     if (!pincode || pincode.length !== 6) {
       setFetchedAddressData(null);
-      setNewAddress((prev) => ({ ...prev, state: "", city: "" }));
+      setNewAddress((prev) => ({ ...prev, state: "", city: "", street: "" }));
       return;
     }
 
@@ -65,7 +77,7 @@ export const Profile = () => {
       const res = await PinValidator(pincode);
       if (res && res.message === "Invalid Pin") {
         setFetchedAddressData(null);
-        showToast("❌ Invalid pincode or unable to fetch address", "error");
+        showToast("Invalid Indian pincode", "error");
         return;
       }
       if (res) {
@@ -75,23 +87,21 @@ export const Profile = () => {
           State: res.State || "",
         });
 
-        // Auto-fill state if available
         if (res.State) {
           setNewAddress((prev) => ({ ...prev, state: res.State }));
         }
 
-        showToast("✅ Address details fetched successfully", "success");
+        showToast("Address data populated", "success");
       }
     } catch (err) {
-      console.log(err);
-      showToast("❌ Invalid pincode or unable to fetch address", "error");
+      console.error(err);
+      showToast("Unable to fetch address for pincode", "error");
       setFetchedAddressData(null);
     } finally {
       setIsLoadingPincode(false);
     }
   };
 
-  // Debounced version of fetchAddressByPincode
   const debouncedFetchAddress = useCallback(
     debounce((pincode) => {
       fetchAddressByPincode(pincode);
@@ -99,7 +109,6 @@ export const Profile = () => {
     []
   );
 
-  // Handle pincode change
   const handlePincodeChange = (e) => {
     const value = e.target.value.replace(/\D/g, "").slice(0, 6);
     setNewAddress({
@@ -110,18 +119,14 @@ export const Profile = () => {
       street: "",
     });
 
-    // Clear fetched data when pincode changes
     if (value.length !== 6) {
       setFetchedAddressData(null);
-    }
-
-    // Trigger debounced fetch if pincode is complete
-    if (value.length === 6) {
+    } else {
       debouncedFetchAddress(value);
     }
   };
 
-  // ✅ Fetch addresses
+  // Fetch addresses
   useEffect(() => {
     const fetchAddresses = async () => {
       try {
@@ -136,7 +141,7 @@ export const Profile = () => {
     fetchAddresses();
   }, [serverUrl]);
 
-  // 📤 Upload profile picture
+  // Upload profile picture
   const handleProfileImageChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -158,65 +163,69 @@ export const Profile = () => {
         if (setUser && user) {
           setUser({ ...user, picture: res.data.imageUrl });
         }
-        showToast("Profile picture updated successfully", "success");
+        showToast("Profile image updated successfully", "success");
       }
     } catch (err) {
-      showToast("Failed to update picture", "error");
+      showToast("Failed to upload image", "error");
       console.error(err);
     } finally {
       setIsUploadingImage(false);
     }
   };
 
-  // 💾 Save profile info (local demo)
+  // Save profile info
   const handleSaveProfile = () => {
     setIsEditing(false);
-    showToast("Profile updated successfully", "success");
+    showToast("Profile info saved", "success");
   };
 
-  // ✅ Verify phone number
+  // Verify phone number
   const handleVerifyPhone = async () => {
     const phoneRegex = /^[6-9]\d{9}$/;
-    const phone = newAddress.phone.trim();
+    const phone = (newAddress.phone || "").trim();
 
     if (!phone) {
-      showToast("Enter phone number first", "error");
+      showToast("Enter 10-digit phone number first", "error");
       return;
     }
 
     setIsVerifying(true);
-    await new Promise((r) => setTimeout(r, 1000)); // fake delay for UX
+    try {
+      if (!phoneRegex.test(phone)) {
+        showToast("Invalid Indian mobile number format", "error");
+        setIsPhoneVerified(false);
+        return;
+      }
 
-    if (phoneRegex.test(phone)) {
       const res = await axios.post(
         `${serverUrl}/api/auth/phone-check`,
         { number: phone },
         { withCredentials: true }
       );
-      console.log(res);
-      if (res.data.isValid) {
-        showToast("✅ Phone number verified!", "success");
+      if (res.data?.isValid) {
+        showToast("Phone number verified!", "success");
         setIsPhoneVerified(true);
+      } else {
+        showToast("Phone verification failed", "error");
+        setIsPhoneVerified(false);
       }
+    } catch (err) {
+      console.error(err);
+      showToast("Phone verification error", "error");
+    } finally {
       setIsVerifying(false);
-    } else {
-      showToast("❌ Invalid phone number", "error");
-      setIsPhoneVerified(false);
     }
-
-    setIsVerifying(false);
   };
 
-  // 🏠 Add Address
+  // Add Address
   const handleAddAddress = async () => {
     if (!isPhoneVerified) {
-      showToast("Please verify the phone number before saving", "error");
+      showToast("Please verify phone number first", "error");
       return;
     }
 
-    // Validate required fields
-    if (!newAddress.name || !newAddress.city || !newAddress.street) {
-      showToast("Please fill all address fields", "error");
+    if (!newAddress.name || !newAddress.city || !newAddress.street || !newAddress.pincode) {
+      showToast("Please complete all required fields", "error");
       return;
     }
 
@@ -226,9 +235,9 @@ export const Profile = () => {
         newAddress,
         { withCredentials: true }
       );
-      setAddresses(res.data.addresses);
+      setAddresses(res.data.addresses || []);
       setIsAddingAddress(false);
-      showToast("Address added successfully", "success");
+      showToast("Delivery address added", "success");
       setNewAddress({
         name: "",
         phone: "",
@@ -240,19 +249,19 @@ export const Profile = () => {
       setIsPhoneVerified(false);
       setFetchedAddressData(null);
     } catch (err) {
-      showToast("Failed to add address", "error");
+      showToast("Failed to save address", "error");
       console.error(err);
     }
   };
 
-  // 🗑️ Delete Address
+  // Delete Address
   const handleDeleteAddress = async (addressId) => {
     try {
       await axios.delete(`${serverUrl}/api/user/address/${addressId}`, {
         withCredentials: true,
       });
-      setAddresses(addresses.filter((addr) => addr._id !== addressId));
-      showToast("Address deleted", "success");
+      setAddresses((prev) => prev.filter((addr) => addr._id !== addressId));
+      showToast("Address removed", "info");
     } catch (err) {
       showToast("Failed to delete address", "error");
       console.error(err);
@@ -260,349 +269,327 @@ export const Profile = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <motion.h1
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6 sm:mb-8"
-      >
-        My Profile
-      </motion.h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
+        <div>
+          <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
+            Account Center
+          </span>
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
+            Personal Profile & Settings
+          </h1>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        {/* 🧍 Profile Info */}
-        <motion.div
-          initial={{ x: -20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          className="lg:col-span-1"
-        >
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 sm:p-6">
-            <div className="flex items-center gap-3 mb-6">
-              <User className="text-blue-600 dark:text-blue-400" size={22} />
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                Profile Info
-              </h2>
-            </div>
-
-            {/* Profile Image */}
-            <div className="flex flex-col items-center mb-6">
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-blue-500 shadow overflow-hidden group">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left: User Identity Card (4 cols) */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className="p-6 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm text-center">
+            {/* Avatar with Upload */}
+            <div className="relative w-28 h-28 mx-auto mb-4 group">
+              <div className="w-full h-full rounded-full overflow-hidden border-2 border-brand-border dark:border-brand-dark-border group-hover:border-brand-orange transition-colors">
                 <img
-                  src={profileImage || user?.picture || "https://www.w3schools.com/howto/img_avatar.png"}
-                  alt="Profile"
+                  src={profileImage || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"}
+                  alt={user?.name || "User Avatar"}
                   className="w-full h-full object-cover"
                 />
-                {isUploadingImage && (
-                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                    <svg className="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                  </div>
-                )}
               </div>
-              <label className="mt-2 flex items-center gap-2 cursor-pointer text-blue-600 hover:underline text-sm sm:text-base">
-                <Upload size={16} />
-                <span>Change Photo</span>
+
+              {/* Upload Overlay */}
+              <label className="absolute inset-0 rounded-full bg-brand-dark/50 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity backdrop-blur-[2px]">
+                <Camera size={20} className="mb-1" />
+                <span className="text-[10px] font-mono uppercase tracking-wider font-semibold">Change</span>
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
                   onChange={handleProfileImageChange}
+                  className="hidden"
                   disabled={isUploadingImage}
                 />
               </label>
+
+              {isUploadingImage && (
+                <div className="absolute inset-0 rounded-full bg-brand-dark/70 flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-brand-orange border-t-transparent rounded-full animate-spin" />
+                </div>
+              )}
             </div>
 
-            {isEditing ? (
-              <div className="space-y-4">
-                <Input
-                  label="Full Name"
-                  value={profileData.name}
-                  onChange={(e) =>
-                    setProfileData({ ...profileData, name: e.target.value })
-                  }
-                />
-                <Input
-                  label="Email"
-                  type="email"
-                  value={profileData.email}
-                  onChange={(e) =>
-                    setProfileData({ ...profileData, email: e.target.value })
-                  }
-                />
-                <Input
-                  label="Phone"
-                  type="tel"
-                  value={profileData.phone}
-                  onChange={(e) =>
-                    setProfileData({ ...profileData, phone: e.target.value })
-                  }
-                />
+            <h2 className="font-heading text-xl font-bold text-brand-text dark:text-brand-bg">
+              {user?.name || "UrbanVolt Member"}
+            </h2>
+            <p className="font-mono text-xs text-brand-muted mt-1 truncate">
+              {user?.email}
+            </p>
 
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <Button
-                    onClick={handleSaveProfile}
-                    className="w-full sm:flex-1"
-                  >
-                    Save
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsEditing(false)}
-                    className="w-full sm:flex-1"
-                  >
-                    Cancel
-                  </Button>
-                </div>
+            <div className="mt-4 pt-4 border-t border-brand-border/60 dark:border-brand-dark-border/60 flex items-center justify-center gap-2">
+              <Badge variant="brand" className="text-[11px] font-mono">
+                Verified Customer
+              </Badge>
+              <Badge variant="neutral" className="text-[11px] font-mono">
+                Standard Tier
+              </Badge>
+            </div>
+          </div>
+
+          {/* Quick Account Summary */}
+          <div className="p-6 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm">
+            <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-brand-muted mb-4">
+              Security & Identity
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center gap-3 text-brand-text dark:text-brand-bg">
+                <Mail size={16} className="text-brand-orange" />
+                <span className="truncate">{user?.email || "No email on record"}</span>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Name
-                  </p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {profileData.name}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Email
-                  </p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {profileData.email}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Phone
-                  </p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {profileData.phone || "Not provided"}
-                  </p>
-                </div>
+              <div className="flex items-center gap-3 text-brand-text dark:text-brand-bg">
+                <ShieldCheck size={16} className="text-emerald-500" />
+                <span>JWT HttpOnly Secure Auth</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Saved Addresses Management (8 cols) */}
+        <div className="lg:col-span-8 space-y-6">
+          <div className="p-6 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm">
+            <div className="flex items-center justify-between pb-5 mb-6 border-b border-brand-border dark:border-brand-dark-border">
+              <div>
+                <h2 className="font-heading text-xl font-bold text-brand-text dark:text-brand-bg">
+                  Saved Delivery Addresses
+                </h2>
+                <p className="text-xs text-brand-muted">Manage your default shipping destinations</p>
+              </div>
+
+              {!isAddingAddress && (
                 <Button
-                  onClick={() => setIsEditing(true)}
-                  variant="outline"
-                  className="w-full"
+                  onClick={() => {
+                    setIsAddingAddress(true);
+                    setNewAddress({
+                      name: "",
+                      phone: "",
+                      street: "",
+                      city: "",
+                      state: "",
+                      pincode: "",
+                    });
+                    setIsPhoneVerified(false);
+                    setFetchedAddressData(null);
+                  }}
+                  variant="primary"
+                  size="sm"
+                  className="text-xs font-semibold"
                 >
-                  <Pencil className="mr-2" size={16} /> Edit Profile
+                  <Plus size={14} className="mr-1" /> Add Address
                 </Button>
+              )}
+            </div>
+
+            {/* Address Cards Grid */}
+            {!isAddingAddress && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {addresses.length > 0 ? (
+                  addresses.map((addr) => (
+                    <div
+                      key={addr._id}
+                      className="p-5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between mb-2">
+                          <span className="font-heading font-bold text-sm text-brand-text dark:text-brand-bg">
+                            {addr.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAddress(addr._id)}
+                            className="p-1 text-brand-muted hover:text-red-500 transition-colors"
+                            aria-label="Delete address"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                        <p className="text-xs text-brand-muted leading-relaxed mb-3">
+                          {addr.street}, {addr.city}, {addr.state}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-brand-border/60 dark:border-brand-dark-border/60 flex items-center justify-between text-xs font-mono">
+                        <span className="text-brand-muted">{addr.phone}</span>
+                        <span className="font-semibold text-brand-text dark:text-brand-bg">
+                          {addr.pincode}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="sm:col-span-2 text-center py-10 text-brand-muted text-xs">
+                    No delivery addresses saved yet. Click "Add Address" to register your location.
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        </motion.div>
 
-        {/* 🏠 Addresses */}
-        <motion.div
-          initial={{ x: 20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          className="lg:col-span-2 space-y-6 sm:space-y-8"
-        >
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-              <div className="flex items-center gap-3">
-                <MapPin
-                  className="text-blue-600 dark:text-blue-400"
-                  size={22}
-                />
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                  Saved Addresses
-                </h2>
-              </div>
-              <Button
-                onClick={() => setIsAddingAddress(true)}
-                size="sm"
-                className="w-full sm:w-auto"
-              >
-                <Plus className="mr-1" size={16} /> Add
-              </Button>
-            </div>
-
-            {/* Add Address Form */}
+            {/* Add Address Accordion Form */}
             {isAddingAddress && (
-              <div className="border border-gray-300 dark:border-gray-700 rounded-lg p-4 mb-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Pincode */}
-                  <div className="sm:col-span-2">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Pincode *
-                    </label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <input
-                        type="text"
-                        value={newAddress.pincode}
-                        onChange={handlePincodeChange}
-                        className="flex-1 border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                        placeholder="Enter 6-digit pincode"
-                        maxLength="6"
-                      />
-                      {isLoadingPincode && (
-                        <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                      )}
-                    </div>
-                  </div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono uppercase tracking-wider text-brand-orange font-semibold">
+                    New Shipping Destination
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingAddress(false)}
+                    className="text-xs text-brand-muted hover:text-brand-text dark:hover:text-brand-bg"
+                  >
+                    Cancel
+                  </button>
+                </div>
 
+                {/* Pincode Lookup */}
+                <div>
+                  <label className="block text-xs font-mono uppercase tracking-wider text-brand-muted mb-1.5 font-semibold">
+                    Pincode *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={newAddress.pincode}
+                      onChange={handlePincodeChange}
+                      placeholder="6-digit Indian Postal Code"
+                      maxLength={6}
+                      className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg font-mono text-sm focus:outline-none focus:border-brand-orange"
+                    />
+                    {isLoadingPincode && (
+                      <div className="absolute right-3.5 top-3 w-4 h-4 border-2 border-brand-orange border-t-transparent rounded-full animate-spin" />
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
-                    label="Name *"
+                    label="Full Name *"
                     value={newAddress.name}
-                    onChange={(e) =>
-                      setNewAddress({ ...newAddress, name: e.target.value })
-                    }
+                    onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })}
+                    placeholder="Recipient's Name"
                     disabled={!fetchedAddressData}
                   />
 
-                  {/* Phone */}
-                  <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
-                    <input
-                      type="tel"
-                      value={newAddress.phone}
-                      onChange={(e) => {
-                        setNewAddress({
-                          ...newAddress,
-                          phone: e.target.value,
-                        });
-                        setIsPhoneVerified(false);
-                      }}
-                      className="flex-1 border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                      placeholder="Enter 10-digit number"
-                      disabled={!fetchedAddressData}
-                      maxLength="10"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleVerifyPhone}
-                      disabled={
-                        isVerifying ||
-                        !fetchedAddressData ||
-                        newAddress.phone.length !== 10
-                      }
-                      className="w-full sm:w-auto"
-                    >
-                      {isVerifying
-                        ? "Verifying..."
-                        : isPhoneVerified
-                        ? "Verified ✅"
-                        : "Verify"}
-                    </Button>
+                  {/* Phone + Verify */}
+                  <div>
+                    <label className="block text-xs font-mono uppercase tracking-wider text-brand-muted mb-1.5 font-semibold">
+                      Phone Number *
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="tel"
+                        value={newAddress.phone}
+                        onChange={(e) => {
+                          setNewAddress({ ...newAddress, phone: e.target.value });
+                          setIsPhoneVerified(false);
+                        }}
+                        placeholder="10-digit mobile"
+                        maxLength={10}
+                        disabled={!fetchedAddressData}
+                        className="flex-1 px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg font-mono text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                      />
+                      <Button
+                        type="button"
+                        onClick={handleVerifyPhone}
+                        disabled={
+                          isVerifying ||
+                          !fetchedAddressData ||
+                          newAddress.phone.length !== 10 ||
+                          isPhoneVerified
+                        }
+                        size="sm"
+                        variant={isPhoneVerified ? "secondary" : "outline"}
+                        className="px-3 text-xs"
+                      >
+                        {isVerifying ? (
+                          "..."
+                        ) : isPhoneVerified ? (
+                          <span className="text-emerald-500 font-bold">Verified</span>
+                        ) : (
+                          "Verify"
+                        )}
+                      </Button>
+                    </div>
                   </div>
 
                   {/* State */}
-                  <input
-                    type="text"
-                    value={fetchedAddressData?.State || newAddress.state}
-                    readOnly
-                    className="w-full border rounded-lg px-3 py-2 bg-gray-50 dark:bg-gray-700 cursor-not-allowed"
-                  />
+                  <div>
+                    <label className="block text-xs font-mono uppercase tracking-wider text-brand-muted mb-1.5 font-semibold">
+                      State
+                    </label>
+                    <input
+                      type="text"
+                      value={fetchedAddressData?.State || newAddress.state}
+                      readOnly
+                      placeholder="Auto-detected"
+                      className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-border/20 text-brand-text dark:text-brand-bg text-sm cursor-not-allowed"
+                    />
+                  </div>
 
                   {/* City */}
-                  <select
-                    value={newAddress.city}
-                    onChange={(e) =>
-                      setNewAddress({ ...newAddress, city: e.target.value })
-                    }
-                    className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                    disabled={!fetchedAddressData}
-                  >
-                    <option value="">Select City/District</option>
-                    {fetchedAddressData?.Blocks?.map((block, index) => (
-                      <option key={index} value={block}>
-                        {block}
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label className="block text-xs font-mono uppercase tracking-wider text-brand-muted mb-1.5 font-semibold">
+                      City / District *
+                    </label>
+                    <select
+                      value={newAddress.city}
+                      onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
+                      disabled={!fetchedAddressData}
+                      className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                    >
+                      <option value="">Select City / District</option>
+                      {fetchedAddressData?.Blocks?.map((b, i) => (
+                        <option key={i} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
                   {/* Street */}
-                  <select
-                    value={newAddress.street}
-                    onChange={(e) =>
-                      setNewAddress({ ...newAddress, street: e.target.value })
-                    }
-                    className="w-full sm:col-span-2 border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                    disabled={!fetchedAddressData}
-                  >
-                    <option value="">Select Street/Locality</option>
-                    {fetchedAddressData?.Street?.map((street, index) => (
-                      <option key={index} value={street}>
-                        {street}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-2 mt-4 justify-end">
-                  <Button
-                    onClick={handleAddAddress}
-                    disabled={!isPhoneVerified || !fetchedAddressData}
-                    className="w-full sm:w-auto"
-                  >
-                    <Save className="w-4 h-4 mr-2" /> Save Address
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setIsAddingAddress(false);
-                      setNewAddress({
-                        name: "",
-                        phone: "",
-                        street: "",
-                        city: "",
-                        state: "",
-                        pincode: "",
-                      });
-                      setIsPhoneVerified(false);
-                      setFetchedAddressData(null);
-                    }}
-                    className="w-full sm:w-auto"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {/* Existing Addresses */}
-            <div className="space-y-4">
-              {addresses.length > 0 ? (
-                addresses.map((address, index) => (
-                  <motion.div
-                    key={address._id}
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3"
-                  >
-                    <div>
-                      <p className="font-semibold text-gray-900 dark:text-white">
-                        {address.name}
-                      </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {address.phone}
-                      </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {address.street}, {address.city}, {address.state} -{" "}
-                        {address.pincode}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      onClick={() => handleDeleteAddress(address._id)}
-                      className="self-start sm:self-auto"
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-mono uppercase tracking-wider text-brand-muted mb-1.5 font-semibold">
+                      Street / Locality *
+                    </label>
+                    <select
+                      value={newAddress.street}
+                      onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
+                      disabled={!fetchedAddressData}
+                      className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
                     >
-                      <Trash2 size={16} />
-                    </Button>
-                  </motion.div>
-                ))
-              ) : (
-                <p className="text-gray-500 dark:text-gray-400">
-                  No addresses saved.
-                </p>
-              )}
-            </div>
+                      <option value="">Select Street / Locality</option>
+                      {fetchedAddressData?.Street?.map((s, i) => (
+                        <option key={i} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-3">
+                  <Button
+                    type="button"
+                    onClick={handleAddAddress}
+                    variant="primary"
+                    size="sm"
+                  >
+                    Save Address
+                  </Button>
+                </div>
+              </motion.div>
+            )}
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );
