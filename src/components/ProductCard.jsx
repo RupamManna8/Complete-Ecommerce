@@ -126,8 +126,8 @@ export const ProductCard = ({ product }) => {
     product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPercent = hasDiscount
     ? Math.round(
-        ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
-      )
+      ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
+    )
     : 0;
 
   return (
@@ -158,11 +158,10 @@ export const ProductCard = ({ product }) => {
             type="button"
             whileTap={{ scale: 0.9 }}
             onClick={handleToggleWishlist}
-            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${
-              isInWishlist
-                ? "bg-rose-500 text-white"
-                : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
-            }`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInWishlist
+              ? "bg-rose-500 text-white"
+              : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
+              }`}
             title={isInWishlist ? "Remove from wishlist" : "Save to wishlist"}
             aria-label="Wishlist"
           >
@@ -175,11 +174,10 @@ export const ProductCard = ({ product }) => {
             whileTap={{ scale: 0.9 }}
             onClick={handleToggleCart}
             disabled={product.stock < 1}
-            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${
-              isInCart
-                ? "bg-brand-dark text-white dark:bg-brand-orange"
-                : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
-            } ${product.stock < 1 ? "opacity-40 cursor-not-allowed" : ""}`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInCart
+              ? "bg-brand-dark text-white dark:bg-brand-orange"
+              : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
+              } ${product.stock < 1 ? "opacity-40 cursor-not-allowed" : ""}`}
             title={isInCart ? "Remove from cart" : "Quick Add to cart"}
             aria-label="Add to cart"
           >
@@ -227,11 +225,11 @@ export const ProductCard = ({ product }) => {
         {/* Price & Savings */}
         <div className="flex items-baseline gap-2 pt-1">
           <span className="font-mono font-bold text-base text-brand-text dark:text-brand-bg">
-            ${Number(product.price).toFixed(2)}
+            ₹{Number(product.price * 93).toFixed(2)}
           </span>
           {hasDiscount && (
             <span className="font-mono text-xs text-brand-muted dark:text-brand-dark-muted line-through">
-              ${Number(product.compareAtPrice).toFixed(2)}
+              ₹{Number(product.compareAtPrice * 93).toFixed(2)}
             </span>
           )}
         </div>
