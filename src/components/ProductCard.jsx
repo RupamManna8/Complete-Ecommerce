@@ -4,6 +4,7 @@ import { Heart, ShoppingBag, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { AuthContext } from "../context/AuthContext";
 import { useToast } from "./ui/Toast";
+import { formatInr } from "../utils/currency";
 
 export const ProductCard = ({ product }) => {
   const { showToast } = useToast();
@@ -225,11 +226,11 @@ export const ProductCard = ({ product }) => {
         {/* Price & Savings */}
         <div className="flex items-baseline gap-2 pt-1">
           <span className="font-mono font-bold text-base text-brand-text dark:text-brand-bg">
-            ₹{Number(product.price * 93).toFixed(2)}
+            {formatInr(product.price)}
           </span>
           {hasDiscount && (
             <span className="font-mono text-xs text-brand-muted dark:text-brand-dark-muted line-through">
-              ₹{Number(product.compareAtPrice * 93).toFixed(2)}
+              {formatInr(product.compareAtPrice)}
             </span>
           )}
         </div>

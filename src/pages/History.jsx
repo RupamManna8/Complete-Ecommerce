@@ -7,6 +7,7 @@ import { Button } from "../components/ui/Button.jsx";
 import { BrandLoader } from "../components/ui/BrandLoader.jsx";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
+import { formatInr } from "../utils/currency";
 
 export const History = () => {
   const { serverUrl } = useAuth();
@@ -134,7 +135,7 @@ export const History = () => {
                   <div className="flex items-center gap-3">
                     {getStatusBadge(status)}
                     <span className="font-mono text-lg font-bold text-brand-text dark:text-brand-bg">
-                      ${orderTotal.toFixed(2)}
+                      {formatInr(orderTotal)}
                     </span>
                   </div>
                 </div>
@@ -160,11 +161,11 @@ export const History = () => {
                           {p.name}
                         </h4>
                         <div className="font-mono text-xs text-brand-muted mt-0.5">
-                          Qty: {p.quantity} × ${p.price?.toFixed(2)}
+                          Qty: {p.quantity} × {formatInr(p.price)}
                         </div>
                       </div>
                       <div className="font-mono text-sm font-semibold text-brand-text dark:text-brand-bg text-right">
-                        ${((p.price || 0) * (p.quantity || 1)).toFixed(2)}
+                        {formatInr((p.price || 0) * (p.quantity || 1))}
                       </div>
                     </div>
                   ))}

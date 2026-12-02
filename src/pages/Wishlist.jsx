@@ -5,6 +5,7 @@ import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { useContext, useEffect } from "react";
 import { AuthContext } from "../context/AuthContext";
+import { formatInr } from "../utils/currency";
 
 export const Wishlist = () => {
   const { serverUrl, wishlistItems, setWishlistItems, cartItems, setCartItems } =
@@ -123,7 +124,8 @@ export const Wishlist = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {wishlistItems.map((item, index) => {
           const inCart = isItemInCart(item.productId);
-          const price = typeof item.productPrice === "number" ? item.productPrice.toFixed(2) : "0.00";
+          const formattedPrice =
+            typeof item.productPrice === "number" ? formatInr(item.productPrice) : "₹0.00";
 
           return (
             <motion.div
@@ -166,7 +168,7 @@ export const Wishlist = () => {
                     {item.productName}
                   </h3>
                   <div className="font-mono text-lg font-bold text-brand-text dark:text-brand-bg mb-4">
-                    ${price}
+                    {formattedPrice}
                   </div>
                 </div>
 

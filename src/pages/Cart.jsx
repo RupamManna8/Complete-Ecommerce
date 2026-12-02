@@ -5,6 +5,7 @@ import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { useContext, useEffect, useRef, useCallback } from "react";
 import { AuthContext } from "../context/AuthContext";
+import { formatInr } from "../utils/currency";
 
 /* Debounce Helper */
 const debounce = (fn, delay) => {
@@ -175,7 +176,7 @@ export const Cart = () => {
           {cartItems.map((item) => {
             const itemPrice = typeof item.productPrice === "number" ? item.productPrice : 0;
             const itemQty = item.productQuantity || 1;
-            const lineTotal = (itemPrice * itemQty).toFixed(2);
+            const lineTotal = itemPrice * itemQty;
 
             return (
               <motion.div
@@ -207,7 +208,7 @@ export const Cart = () => {
                       {item.productName}
                     </Link>
                     <div className="font-mono text-xs text-brand-muted mt-1">
-                      ${itemPrice.toFixed(2)} each
+                      {formatInr(itemPrice)} each
                     </div>
                   </div>
                 </div>
@@ -253,7 +254,7 @@ export const Cart = () => {
 
                   {/* Line Total */}
                   <div className="font-mono text-base font-bold text-brand-text dark:text-brand-bg min-w-[70px] text-right">
-                    ${lineTotal}
+                    {formatInr(lineTotal)}
                   </div>
 
                   {/* Delete Button */}
@@ -294,7 +295,7 @@ export const Cart = () => {
                   <Zap size={14} className="text-brand-orange" />
                   {shipping === 0
                     ? "Unlocked Free Express Shipping!"
-                    : `Add $${(freeShippingThreshold - subtotal).toFixed(2)} for FREE Shipping`}
+                    : `Add ${formatInr(freeShippingThreshold - subtotal)} for FREE Shipping`}
                 </span>
                 <span className="text-brand-muted">{freeShippingProgress}%</span>
               </div>
@@ -311,7 +312,7 @@ export const Cart = () => {
               <div className="flex justify-between items-center">
                 <span className="text-brand-muted">Subtotal</span>
                 <span className="font-mono font-semibold text-brand-text dark:text-brand-bg">
-                  ${subtotal.toFixed(2)}
+                  {formatInr(subtotal)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -320,14 +321,14 @@ export const Cart = () => {
                   {shipping === 0 ? (
                     <span className="text-emerald-500 font-bold uppercase text-xs">FREE</span>
                   ) : (
-                    `$${shipping.toFixed(2)}`
+                    formatInr(shipping)
                   )}
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-brand-muted">Estimated Tax (8%)</span>
                 <span className="font-mono font-semibold text-brand-text dark:text-brand-bg">
-                  ${tax.toFixed(2)}
+                  {formatInr(tax)}
                 </span>
               </div>
             </div>
@@ -341,7 +342,7 @@ export const Cart = () => {
                 <span className="text-[11px] text-brand-muted">Including local taxes & duties</span>
               </div>
               <span className="font-mono text-2xl sm:text-3xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight">
-                ${total.toFixed(2)}
+                {formatInr(total)}
               </span>
             </div>
 

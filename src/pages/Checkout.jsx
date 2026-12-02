@@ -22,6 +22,7 @@ import { Badge } from "../components/ui/Badge";
 import { useToast } from "../components/ui/Toast";
 import { AuthContext } from "../context/AuthContext";
 import PinValidator from "../service/fetchAddress";
+import { convertUsdToInr, formatInr } from "../utils/currency";
 
 const razorpay_key = import.meta.env.VITE_RAZORPAY_KEY;
 
@@ -370,7 +371,7 @@ export const Checkout = () => {
     try {
       const options = {
         key: razorpay_key,
-        amount: Math.round(total * 100),
+        amount: Math.round(convertUsdToInr(total) * 100),
         currency: "INR",
         name: "LumGrid",
         description: "Order Checkout Payment",
@@ -883,11 +884,11 @@ export const Checkout = () => {
                       {item.productName}
                     </p>
                     <p className="text-[11px] font-mono text-brand-muted">
-                      Qty: {item.productQuantity} × ${item.productPrice?.toFixed(2)}
+                      Qty: {item.productQuantity} × {formatInr(item.productPrice)}
                     </p>
                   </div>
                   <span className="font-mono text-xs font-bold text-brand-text dark:text-brand-bg">
-                    ${((item.productPrice || 0) * (item.productQuantity || 1)).toFixed(2)}
+                    {formatInr((item.productPrice || 0) * (item.productQuantity || 1))}
                   </span>
                 </div>
               ))}
@@ -898,7 +899,7 @@ export const Checkout = () => {
               <div className="flex justify-between items-center text-brand-muted">
                 <span>Subtotal</span>
                 <span className="font-mono font-semibold text-brand-text dark:text-brand-bg">
-                  ${subtotal.toFixed(2)}
+                  {formatInr(subtotal)}
                 </span>
               </div>
               <div className="flex justify-between items-center text-brand-muted">
@@ -907,14 +908,14 @@ export const Checkout = () => {
                   {shipping === 0 ? (
                     <span className="text-emerald-500 font-bold uppercase">FREE</span>
                   ) : (
-                    `$${shipping.toFixed(2)}`
+                    formatInr(shipping)
                   )}
                 </span>
               </div>
               <div className="flex justify-between items-center text-brand-muted">
                 <span>Estimated Tax (8%)</span>
                 <span className="font-mono font-semibold text-brand-text dark:text-brand-bg">
-                  ${tax.toFixed(2)}
+                  {formatInr(tax)}
                 </span>
               </div>
             </div>
@@ -925,7 +926,7 @@ export const Checkout = () => {
                 Grand Total
               </span>
               <span className="font-mono text-2xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight">
-                ${total.toFixed(2)}
+                {formatInr(total)}
               </span>
             </div>
 
@@ -937,7 +938,7 @@ export const Checkout = () => {
               className="w-full py-4 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm"
             >
               <Sparkles size={16} />
-              <span>Place Order (${total.toFixed(2)})</span>
+              <span>Place Order ({formatInr(total)})</span>
             </Button>
 
             <div className="mt-4 flex items-center justify-center gap-2 text-xs text-brand-muted text-center">

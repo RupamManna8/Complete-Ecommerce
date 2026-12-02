@@ -20,6 +20,7 @@ import { Badge } from "../components/ui/Badge";
 import { BrandLoader } from "../components/ui/BrandLoader";
 import { useToast } from "../components/ui/Toast";
 import { AuthContext } from "../context/AuthContext";
+import { formatInr } from "../utils/currency";
 
 export const ProductDetails = () => {
   const { id } = useParams();
@@ -211,10 +212,10 @@ export const ProductDetails = () => {
     );
   }
 
-  const price = typeof product.price === "number" ? product.price.toFixed(2) : "0.00";
+  const price = typeof product.price === "number" ? formatInr(product.price) : "₹0.00";
   const compareAtPrice =
     typeof product.compareAtPrice === "number" && product.compareAtPrice > product.price
-      ? product.compareAtPrice.toFixed(2)
+      ? formatInr(product.compareAtPrice)
       : null;
   const discountPercent = compareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
@@ -415,11 +416,11 @@ export const ProductDetails = () => {
             <div className="p-4 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border mb-6">
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-3xl sm:text-4xl font-bold text-brand-text dark:text-brand-bg tracking-tight">
-                  ${price}
+                  {price}
                 </span>
                 {compareAtPrice && (
                   <span className="font-mono text-lg text-brand-muted line-through">
-                    ${compareAtPrice}
+                    {compareAtPrice}
                   </span>
                 )}
                 {discountPercent && (
@@ -430,7 +431,7 @@ export const ProductDetails = () => {
               </div>
               <p className="text-xs text-brand-muted mt-1.5 flex items-center gap-1.5">
                 <Zap size={13} className="text-brand-orange" />
-                Taxes included. Free shipping on orders over $50.
+                Taxes included. Free shipping on orders over {formatInr(50)}.
               </p>
             </div>
 
@@ -546,7 +547,7 @@ export const ProductDetails = () => {
                 <Truck size={15} />
               </div>
               <span className="text-[11px] font-heading font-bold text-brand-text dark:text-brand-bg">Free Express</span>
-              <span className="text-[10px] text-brand-muted">Orders over $50</span>
+              <span className="text-[10px] text-brand-muted">Orders over {formatInr(50)}</span>
             </div>
             <div className="flex flex-col items-center">
               <div className="w-8 h-8 rounded-full bg-brand-surface dark:bg-brand-dark-card flex items-center justify-center text-brand-orange mb-1.5 border border-brand-border dark:border-brand-dark-border">
