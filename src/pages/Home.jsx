@@ -70,7 +70,7 @@ export const Home = () => {
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-xs font-mono uppercase tracking-widest text-brand-muted dark:text-brand-dark-muted">
                 <span className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-                UrbanVolt Autumn / Winter Collection
+                LumGrid Autumn / Winter Collection
               </div>
 
               <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-text dark:text-brand-bg leading-[1.08]">
@@ -125,7 +125,7 @@ export const Home = () => {
                   <div className="aspect-[4/5] overflow-hidden">
                     <img
                       src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=900&auto=format&fit=crop&q=80"
-                      alt="UrbanVolt Campaign Showcase"
+                      alt="LumGrid Campaign Showcase"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
@@ -339,7 +339,7 @@ export const Home = () => {
         <div className="relative rounded-2xl overflow-hidden bg-brand-dark text-white p-8 sm:p-14 border border-brand-dark-border">
           <div className="max-w-2xl space-y-4 relative z-10">
             <span className="font-mono text-xs uppercase tracking-widest text-brand-orange font-bold">
-              The UrbanVolt Philosophy
+              The LumGrid Philosophy
             </span>
             <h3 className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
               Designed for speed, durability, and contemporary living.
@@ -392,7 +392,7 @@ export const Home = () => {
             </div>
             {subscribed && (
               <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-2">
-                ✓ You're signed up for exclusive UrbanVolt drops.
+                ✓ You're signed up for exclusive LumGrid drops.
               </p>
             )}
           </form>

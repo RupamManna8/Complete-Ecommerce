@@ -69,11 +69,13 @@ export const Footer = () => {
           {/* Brand Col */}
           <div className="md:col-span-4 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2 group">
-              <div className="w-7 h-7 rounded-md bg-brand-orange text-white flex items-center justify-center font-heading font-black text-xs tracking-wider">
-                UV
-              </div>
+              <img
+                src="/favicon.svg"
+                alt="LumGrid logo"
+                className="w-7 h-7 rounded-md shadow-sm group-hover:scale-105 transition-transform"
+              />
               <span className="font-heading font-extrabold text-xl tracking-tight text-white">
-                URBAN<span className="text-brand-orange">VOLT</span>
+                LUM<span className="text-brand-orange">GRID</span>
               </span>
             </Link>
             <p className="text-sm text-brand-dark-muted leading-relaxed max-w-sm">
@@ -178,7 +180,7 @@ export const Footer = () => {
               </div>
               {subscribed && (
                 <p className="text-xs text-emerald-400 font-medium">
-                  ✓ Thank you for subscribing to UrbanVolt updates.
+                  ✓ Thank you for subscribing to LumGrid updates.
                 </p>
               )}
             </form>
@@ -187,7 +189,7 @@ export const Footer = () => {
 
         {/* Bottom Legal / Copyright */}
         <div className="border-t border-brand-dark-border mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-dark-muted font-mono">
-          <p>© {new Date().getFullYear()} UrbanVolt Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} LumGrid Inc. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <span className="hover:text-white transition-colors cursor-pointer">Privacy Policy</span>
             <span className="hover:text-white transition-colors cursor-pointer">Terms of Service</span>

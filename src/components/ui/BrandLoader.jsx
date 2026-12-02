@@ -5,7 +5,7 @@ export const BrandLoader = ({ size = "md", message = "Loading..." }) => {
     <div className="flex flex-col items-center justify-center gap-3 p-6">
       <div className="flex items-center gap-2">
         <span className="font-heading text-xl font-black tracking-tight text-brand-text dark:text-brand-bg">
-          URBAN<span className="text-brand-orange">VOLT</span>
+          LUM<span className="text-brand-orange">GRID</span>
         </span>
       </div>
 
@@ -32,10 +32,10 @@ export const AppLoader = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-bg dark:bg-brand-dark transition-theme">
       <div className="flex flex-col items-center gap-4">
-        {/* Minimalist UrbanVolt Wordmark with Pulsing Accent */}
+        {/* Minimalist LumGrid Wordmark with Pulsing Accent */}
         <div className="flex items-center gap-2">
           <span className="font-heading text-2xl font-black tracking-tight text-brand-text dark:text-brand-bg">
-            URBAN<span className="text-brand-orange">VOLT</span>
+            LUM<span className="text-brand-orange">GRID</span>
           </span>
         </div>
 

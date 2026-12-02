@@ -203,12 +203,15 @@ export const ProductCard = ({ product }) => {
       <div className="p-3.5 space-y-1.5">
         {/* Brand & Category */}
         <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-brand-muted dark:text-brand-dark-muted">
-          <span className="truncate">{product.brand || "UrbanVolt"}</span>
+          <span className="truncate">{product.brand || "LumGrid"}</span>
           <span className="truncate ml-2">{product.category}</span>
         </div>
 
         {/* Product Title */}
-        <h3 className="font-heading font-semibold text-sm text-brand-text dark:text-brand-bg line-clamp-1 group-hover:text-brand-orange transition-colors">
+        <h3
+          title={product.name}
+          className="font-heading font-semibold text-sm text-brand-text dark:text-brand-bg line-clamp-1 group-hover:text-brand-orange transition-colors"
+        >
           {product.name}
         </h3>
 

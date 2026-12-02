@@ -93,7 +93,7 @@ export const History = () => {
             No Orders Placed Yet
           </h3>
           <p className="text-xs text-brand-muted mb-6 leading-relaxed">
-            When you purchase items on UrbanVolt, your delivery timelines and receipt details will appear here.
+            When you purchase items on LumGrid, your delivery timelines and receipt details will appear here.
           </p>
           <Link to="/products">
             <Button variant="primary">Start Exploring</Button>

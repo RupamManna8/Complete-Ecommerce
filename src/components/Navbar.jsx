@@ -79,11 +79,13 @@ export const Navbar = () => {
               to="/"
               className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded"
             >
-              <div className="w-8 h-8 rounded-lg bg-brand-dark text-white dark:bg-brand-surface dark:text-brand-dark flex items-center justify-center font-heading font-black text-sm tracking-wider shadow-sm group-hover:scale-105 transition-transform">
-                UV
-              </div>
+              <img
+                src="/favicon.svg"
+                alt="LumGrid logo"
+                className="w-8 h-8 rounded-lg shadow-sm group-hover:scale-105 transition-transform"
+              />
               <span className="font-heading font-extrabold text-xl tracking-tight text-brand-text dark:text-brand-bg">
-                URBAN<span className="text-brand-orange">VOLT</span>
+                LUM<span className="text-brand-orange">GRID</span>
               </span>
             </Link>
 
@@ -181,7 +183,7 @@ export const Navbar = () => {
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Search Button */}
             <Link
-              to="/products"
+              to="/products?focusSearch=1"
               className="p-2 text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
               title="Search catalog"
               aria-label="Search catalog"

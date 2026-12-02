@@ -51,10 +51,13 @@ export const ProductListing = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const [isSearching, setIsSearching] = useState(false);
 
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const observerRef = useRef(null);
+  const searchContainerRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   /* ---------------- URL PARAM UPDATER ---------------- */
   const updateParams = useCallback((params) => {
@@ -105,39 +108,67 @@ export const ProductListing = () => {
     fetchProducts();
   }, [fetchProducts]);
 
+  // Auto-focus search input when navigated with ?focusSearch=1
+  useEffect(() => {
+    if (searchParams.get("focusSearch") === "1") {
+      searchInputRef.current?.focus();
+    }
+  }, [searchParams]);
+
+  // Close suggestions dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   /* ---------------- SEARCH SUGGESTIONS (DEBOUNCED) ---------------- */
   useEffect(() => {
-    if (!searchQuery.trim()) {
+    const trimmed = searchQuery.trim();
+    if (!trimmed || trimmed.length < 2) {
       setSuggestions([]);
       setShowSuggestions(false);
+      setActiveSuggestionIdx(-1);
       return;
     }
 
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `${serverUrl}/api/products/suggestions?q=${encodeURIComponent(searchQuery)}`
+          `${serverUrl}/api/products/suggestions?q=${encodeURIComponent(trimmed)}`
         );
         const data = await res.json();
-        setSuggestions(Array.isArray(data) ? data : []);
-        setShowSuggestions(true);
+        const cleanList = Array.isArray(data) ? data : [];
+        setSuggestions(cleanList);
+        setActiveSuggestionIdx(-1);
+        setShowSuggestions(cleanList.length > 0);
       } catch {
         setSuggestions([]);
       }
-    }, 300);
+    }, 250);
 
     return () => clearTimeout(timer);
   }, [searchQuery, serverUrl]);
 
   /* ---------------- SEARCH SUBMIT ---------------- */
   const handleSearch = async (query) => {
-    if (!query.trim()) return;
+    const trimmed = query.trim();
+    if (!trimmed) {
+      handleClearSearch();
+      return;
+    }
+    if (trimmed.length < 2) return;
 
     try {
       setLoading(true);
       setIsSearching(true);
+      setShowSuggestions(false);
       const res = await fetch(
-        `${serverUrl}/api/products/search?q=${encodeURIComponent(query)}`
+        `${serverUrl}/api/products/search?q=${encodeURIComponent(trimmed)}`
       );
       const json = await res.json();
 
@@ -156,9 +187,73 @@ export const ProductListing = () => {
 
   const handleClearSearch = () => {
     setSearchQuery("");
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setActiveSuggestionIdx(-1);
     setIsSearching(false);
-    updateParams({ page: 1 });
+    updateParams({ page: 1, focusSearch: null });
     fetchProducts();
+  };
+
+  const handleSearchInputChange = (e) => {
+    const val = e.target.value;
+    setSearchQuery(val);
+    if (!val.trim() && isSearching) {
+      setIsSearching(false);
+      fetchProducts();
+    }
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "Escape") {
+      setShowSuggestions(false);
+      setActiveSuggestionIdx(-1);
+      return;
+    }
+
+    if (showSuggestions && suggestions.length > 0) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveSuggestionIdx((prev) =>
+          prev < suggestions.length - 1 ? prev + 1 : 0
+        );
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveSuggestionIdx((prev) =>
+          prev > 0 ? prev - 1 : suggestions.length - 1
+        );
+        return;
+      }
+      if (e.key === "Enter" && activeSuggestionIdx >= 0) {
+        e.preventDefault();
+        const chosen = suggestions[activeSuggestionIdx];
+        setSearchQuery(chosen);
+        handleSearch(chosen);
+        return;
+      }
+    }
+
+    if (e.key === "Enter") {
+      handleSearch(searchQuery);
+    }
+  };
+
+  const highlightMatch = (text, query) => {
+    const trimmed = query.trim();
+    if (!trimmed) return text;
+    const idx = text.toLowerCase().indexOf(trimmed.toLowerCase());
+    if (idx === -1) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <mark className="bg-brand-orange/20 text-brand-orange font-semibold rounded px-0.5">
+          {text.slice(idx, idx + trimmed.length)}
+        </mark>
+        {text.slice(idx + trimmed.length)}
+      </>
+    );
   };
 
   /* ---------------- INFINITE SCROLL ---------------- */
@@ -214,25 +309,35 @@ export const ProductListing = () => {
       <div className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Autocomplete Search Bar */}
-          <div className="relative flex-1 max-w-md">
+          <div ref={searchContainerRef} className="relative flex-1 max-w-md">
             <div className="relative">
               <Search
                 size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none"
               />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch(searchQuery)}
+                onChange={handleSearchInputChange}
+                onKeyDown={handleSearchKeyDown}
+                onFocus={() => {
+                  if (suggestions.length > 0 && searchQuery.trim().length >= 2) {
+                    setShowSuggestions(true);
+                  }
+                }}
                 placeholder="Search products, brands, materials..."
                 className="w-full pl-9 pr-9 py-2 text-sm bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg placeholder:text-brand-muted/70 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange"
+                aria-label="Search products"
+                aria-expanded={showSuggestions && suggestions.length > 0}
+                aria-autocomplete="list"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-text"
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-text dark:hover:text-brand-bg"
                 >
                   <X size={14} />
                 </button>
@@ -241,19 +346,35 @@ export const ProductListing = () => {
 
             {/* Floating Autocomplete Suggestions */}
             {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-xl shadow-xl z-30 py-1.5 divide-y divide-brand-border/40 dark:divide-brand-dark-border/40">
+              <div
+                role="listbox"
+                className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-xl shadow-xl z-30 py-1.5 divide-y divide-brand-border/40 dark:divide-brand-dark-border/40 max-h-72 overflow-y-auto"
+              >
                 {suggestions.map((item, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    onMouseDown={() => {
+                    role="option"
+                    aria-selected={idx === activeSuggestionIdx}
+                    title={item}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
                       setSearchQuery(item);
                       handleSearch(item);
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-brand-text dark:text-brand-bg hover:bg-brand-bg dark:hover:bg-brand-dark flex items-center justify-between"
+                    onMouseEnter={() => setActiveSuggestionIdx(idx)}
+                    className={`w-full px-3.5 py-2.5 text-left text-xs font-medium flex items-center justify-between gap-3 transition-colors ${
+                      idx === activeSuggestionIdx
+                        ? "bg-brand-bg dark:bg-brand-dark text-brand-orange"
+                        : "text-brand-text dark:text-brand-bg hover:bg-brand-bg dark:hover:bg-brand-dark"
+                    }`}
                   >
-                    <span>{item}</span>
-                    <span className="font-mono text-[10px] text-brand-orange">Search →</span>
+                    <span className="truncate min-w-0 flex-1">
+                      {highlightMatch(item, searchQuery)}
+                    </span>
+                    <span className="font-mono text-[10px] text-brand-orange shrink-0">
+                      Search →
+                    </span>
                   </button>
                 ))}
               </div>

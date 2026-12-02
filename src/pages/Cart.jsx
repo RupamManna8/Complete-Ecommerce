@@ -160,7 +160,7 @@ export const Cart = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
-            UrbanVolt Bag
+            LumGrid Bag
           </span>
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
             Shopping Cart

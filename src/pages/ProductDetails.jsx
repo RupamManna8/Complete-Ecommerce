@@ -230,7 +230,7 @@ export const ProductDetails = () => {
       id: "1",
       author: "Alex Morgan",
       rating: 5,
-      comment: "Exceptional build quality and pristine finish. Exactly what I expected from UrbanVolt.",
+      comment: "Exceptional build quality and pristine finish. Exactly what I expected from LumGrid.",
       date: "3 days ago",
       verified: true,
     },

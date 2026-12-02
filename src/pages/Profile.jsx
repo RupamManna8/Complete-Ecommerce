@@ -317,7 +317,7 @@ export const Profile = () => {
             </div>
 
             <h2 className="font-heading text-xl font-bold text-brand-text dark:text-brand-bg">
-              {user?.name || "UrbanVolt Member"}
+              {user?.name || "LumGrid Member"}
             </h2>
             <p className="font-mono text-xs text-brand-muted mt-1 truncate">
               {user?.email}

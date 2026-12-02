@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="orangeGlow" cx="71%" cy="29%" r="36%">
+      <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FF6B35" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#171916" />
+  <rect x="18" y="18" width="476" height="476" rx="100" fill="none" stroke="#2C2E2A" stroke-width="6" />
+  <rect width="512" height="512" rx="116" fill="url(#orangeGlow)" />
+  <!-- 2x2 LumGrid Modular Emblem -->
+  <rect x="118" y="118" width="124" height="124" rx="28" fill="#F7F6F2" />
+  <rect x="270" y="118" width="124" height="124" rx="28" fill="#FF6B35" />
+  <rect x="118" y="270" width="124" height="124" rx="28" fill="#F7F6F2" />
+  <rect x="270" y="270" width="124" height="124" rx="28" fill="#F7F6F2" />
+</svg>

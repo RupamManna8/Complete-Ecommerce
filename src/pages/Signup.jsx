@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { Zap, ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Input } from "../components/ui/Input.jsx";
@@ -37,7 +37,7 @@ export const Signup = () => {
     try {
       const data = await signup(fullName, email, password);
       if (data?.ok) {
-        showToast("Account created successfully! Welcome to UrbanVolt.", "success");
+        showToast("Account created successfully! Welcome to LumGrid.", "success");
         navigate("/");
       } else {
         showToast(data?.message || "Failed to create account", "error");
@@ -77,16 +77,18 @@ export const Signup = () => {
           {/* Wordmark & Header */}
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-              <div className="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center text-white shadow-sm">
-                <Zap size={18} className="fill-white" />
-              </div>
+              <img
+                src="/favicon.svg"
+                alt="LumGrid logo"
+                className="w-8 h-8 rounded-lg shadow-sm"
+              />
               <span className="font-heading font-extrabold text-2xl tracking-tight text-brand-text dark:text-brand-bg">
-                Urban<span className="text-brand-orange">Volt</span>
+                Lum<span className="text-brand-orange">Grid</span>
               </span>
             </Link>
 
             <h1 className="font-heading text-2xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight">
-              Join UrbanVolt
+              Join LumGrid
             </h1>
             <p className="text-xs text-brand-muted mt-1.5">
               Create an account for personalized tracking and fast checkouts

@@ -377,7 +377,7 @@ export const Checkout = () => {
         key: razorpay_key,
         amount: Math.round(total * 100),
         currency: "INR",
-        name: "UrbanVolt",
+        name: "LumGrid",
         description: "Order Checkout Payment",
         handler: async function (response) {
           try {

@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { Zap, ArrowLeft, Lock, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Input } from "../components/ui/Input.jsx";
@@ -67,11 +67,13 @@ export const Login = () => {
           {/* Wordmark & Header */}
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-              <div className="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center text-white shadow-sm">
-                <Zap size={18} className="fill-white" />
-              </div>
+              <img
+                src="/favicon.svg"
+                alt="LumGrid logo"
+                className="w-8 h-8 rounded-lg shadow-sm"
+              />
               <span className="font-heading font-extrabold text-2xl tracking-tight text-brand-text dark:text-brand-bg">
-                Urban<span className="text-brand-orange">Volt</span>
+                Lum<span className="text-brand-orange">Grid</span>
               </span>
             </Link>
 
@@ -161,7 +163,7 @@ export const Login = () => {
 
           {/* Sign up Link */}
           <div className="mt-8 pt-5 border-t border-brand-border/60 dark:border-brand-dark-border/60 text-center text-xs text-brand-muted">
-            Don’t have an UrbanVolt account?{" "}
+            Don’t have a LumGrid account?{" "}
             <Link
               to="/signup"
               className="font-semibold text-brand-orange hover:underline ml-1"
