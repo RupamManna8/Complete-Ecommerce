@@ -24,8 +24,8 @@ export const Wishlist = () => {
         });
         const data = await res.json();
         if (res.ok) setWishlistItems(data || []);
-      } catch (err) {
-        console.error("Error fetching wishlist:", err);
+      } catch {
+        // Ignore fetch wishlist error
       }
     };
     fetchWishlist();
@@ -48,8 +48,7 @@ export const Wishlist = () => {
         setWishlistItems(data.wishlist || []);
         showToast("Removed from wishlist", "info");
       }
-    } catch (err) {
-      console.error("Error removing item:", err);
+    } catch {
       showToast("Failed to remove item", "error");
     }
   };
@@ -76,8 +75,7 @@ export const Wishlist = () => {
         await handleRemove(item.productId);
         showToast("Moved item to cart", "success");
       }
-    } catch (err) {
-      console.error("Error moving item to cart:", err);
+    } catch {
       showToast("Failed to add to cart", "error");
     }
   };

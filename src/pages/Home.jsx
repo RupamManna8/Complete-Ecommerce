@@ -39,10 +39,8 @@ export const Home = () => {
         if (response.ok && data.success) {
           setFeaturedProducts(data.data || []);
         }
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Error fetching featured products:", error);
-        }
+      } catch {
+        // Ignore featured fetch error
       } finally {
         setLoading(false);
       }

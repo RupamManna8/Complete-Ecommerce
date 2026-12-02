@@ -82,8 +82,7 @@ export const Checkout = () => {
         const fetched = res.data || [];
         setAddresses(fetched);
         if (fetched.length > 0) setSelectedAddressId(fetched[0]._id);
-      } catch (err) {
-        console.error("Failed to fetch addresses:", err);
+      } catch {
         showToast("Unable to load saved addresses", "error");
       }
     };
@@ -152,8 +151,7 @@ export const Checkout = () => {
 
         showToast("Address details fetched for pincode", "success");
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       showToast("Invalid pincode or unable to fetch address", "error");
       setFetchedAddressData(null);
     } finally {
@@ -215,8 +213,7 @@ export const Checkout = () => {
       } else {
         showToast("Phone verification failed", "error");
       }
-    } catch (err) {
-      console.error("Phone verify error:", err);
+    } catch {
       showToast("Error verifying phone number", "error");
     } finally {
       setIsVerifying(false);
@@ -268,8 +265,7 @@ export const Checkout = () => {
         showToast("Incorrect code. A new code has been generated.", "error");
         generateBotCode();
       }
-    } catch (err) {
-      console.error("Bot verify error:", err);
+    } catch {
       showToast("Error verifying code", "error");
     } finally {
       setIsVerifyingBot(false);
@@ -322,8 +318,7 @@ export const Checkout = () => {
       setIsAddingNew(false);
       showToast("Address saved successfully", "success");
       setFetchedAddressData(null);
-    } catch (error) {
-      console.error("Save address error:", error);
+    } catch {
       showToast("Error saving address", "error");
     } finally {
       setIsSaving(false);
@@ -400,8 +395,7 @@ export const Checkout = () => {
             } else {
               showToast("Order creation failed after payment", "error");
             }
-          } catch (err) {
-            console.error("Order after payment error:", err);
+          } catch {
             showToast("Order creation failed after payment", "error");
           }
         },
@@ -423,8 +417,7 @@ export const Checkout = () => {
         showToast(response.error?.description || "Payment failed", "error");
       });
       rzp.open();
-    } catch (err) {
-      console.error("Razorpay flow error:", err);
+    } catch {
       showToast("Payment failed to initialize", "error");
     }
   };
@@ -490,8 +483,7 @@ export const Checkout = () => {
       } else {
         showToast("Failed to place order. Please try again.", "error");
       }
-    } catch (err) {
-      console.error("Place order error:", err);
+    } catch {
       showToast("Error placing order. Please try later.", "error");
     }
   };

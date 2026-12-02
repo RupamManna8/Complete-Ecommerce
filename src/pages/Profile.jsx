@@ -93,8 +93,7 @@ export const Profile = () => {
 
         showToast("Address data populated", "success");
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       showToast("Unable to fetch address for pincode", "error");
       setFetchedAddressData(null);
     } finally {
@@ -134,8 +133,8 @@ export const Profile = () => {
           withCredentials: true,
         });
         setAddresses(res.data || []);
-      } catch (err) {
-        console.error(err);
+      } catch {
+        // Ignore address fetch error
       }
     };
     fetchAddresses();
@@ -165,9 +164,8 @@ export const Profile = () => {
         }
         showToast("Profile image updated successfully", "success");
       }
-    } catch (err) {
+    } catch {
       showToast("Failed to upload image", "error");
-      console.error(err);
     } finally {
       setIsUploadingImage(false);
     }
@@ -209,8 +207,7 @@ export const Profile = () => {
         showToast("Phone verification failed", "error");
         setIsPhoneVerified(false);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       showToast("Phone verification error", "error");
     } finally {
       setIsVerifying(false);
@@ -248,9 +245,8 @@ export const Profile = () => {
       });
       setIsPhoneVerified(false);
       setFetchedAddressData(null);
-    } catch (err) {
+    } catch {
       showToast("Failed to save address", "error");
-      console.error(err);
     }
   };
 
@@ -262,9 +258,8 @@ export const Profile = () => {
       });
       setAddresses((prev) => prev.filter((addr) => addr._id !== addressId));
       showToast("Address removed", "info");
-    } catch (err) {
+    } catch {
       showToast("Failed to delete address", "error");
-      console.error(err);
     }
   };
 

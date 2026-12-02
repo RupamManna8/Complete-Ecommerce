@@ -97,8 +97,8 @@ export const ProductListing = () => {
       } else {
         setTotalProducts(json.data.length);
       }
-    } catch (err) {
-      console.error("Fetch products error:", err);
+    } catch {
+      // Ignore fetch products error
     } finally {
       setLoading(false);
     }
@@ -177,8 +177,8 @@ export const ProductListing = () => {
         setTotalPages(1);
         setTotalProducts(json.data?.length || 0);
       }
-    } catch (err) {
-      console.error("Search error:", err);
+    } catch {
+      // Ignore search error
     } finally {
       setLoading(false);
       setShowSuggestions(false);

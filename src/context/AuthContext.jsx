@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-const serverUrl = import.meta.env.VITE_SERVER_URL;
 
+const serverUrl = (import.meta.env.VITE_SERVER_URL || "").trim().replace(/\/+$/, "");
 
 export const AuthContext = createContext();
 
@@ -15,9 +15,9 @@ export const AuthProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [checkoutItems, setCheckoutItems] = useState([]);
   const [previousMail, setPreviousMail] = useState(null);
-  const [theme,setTheme] = useState("light");
+  const [theme, setTheme] = useState("light");
   const navigate = useNavigate();
- 
+
   useEffect(() => {
     const storedTheme = localStorage.getItem("theme") || "light";
     setTheme(storedTheme);
@@ -49,18 +49,27 @@ export const AuthProvider = ({ children }) => {
           method: "GET",
           credentials: "include",
         });
+
+        if (!response.ok) {
+          setIsAuthenticated(false);
+          setUser(null);
+          return;
+        }
+
         const data = await response.json();
 
-        if (data) {
+        if (data?.user) {
           setIsAuthenticated(true);
           setUser(data.user);
-          setCartItems(data.user.cart);
-          setWishlistItems(data.user.wishlist);
-          
+          setCartItems(data.user.cart || []);
+          setWishlistItems(data.user.wishlist || []);
+        } else {
+          setIsAuthenticated(false);
+          setUser(null);
         }
-      } catch (error) {
-        console.error("Error fetching user:", error);
-        isAuthenticated(false);
+      } catch {
+        setIsAuthenticated(false);
+        setUser(null);
       } finally {
         setLoading(false);
       }
@@ -76,19 +85,21 @@ export const AuthProvider = ({ children }) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password,"AttemptMail":email }),
+        body: JSON.stringify({ email, password, AttemptMail: email }),
         credentials: "include",
       });
       const data = await response.json();
-      if (data) {
-        setCartItems(data.user.cart);
-        setWishlistItems(data.user.wishlist);
-        setIsAuthenticated(true);
-        setUser(data.user);
+
+      if (!response.ok || !data?.user) {
+        return { ok: false, message: data?.message || "Invalid credentials" };
       }
-      return {ok: true,message: data.message};
-    } catch (error) {
-      console.error("Error during login:", error);
+
+      setCartItems(data.user.cart || []);
+      setWishlistItems(data.user.wishlist || []);
+      setIsAuthenticated(true);
+      setUser(data.user);
+      return { ok: true, message: data.message };
+    } catch {
       return { ok: false, error: "An error occurred during login" };
     }
   };
@@ -101,21 +112,18 @@ export const AuthProvider = ({ children }) => {
         { withCredentials: true }
       );
 
-      if (response.data.ok) {
+      if (response.data?.ok && response.data?.user) {
         setUser(response.data.user);
         setIsAuthenticated(true);
-        setCartItems(response.data.user.cart);
-        setWishlistItems(response.data.user.wishlist);
-
+        setCartItems(response.data.user.cart || []);
+        setWishlistItems(response.data.user.wishlist || []);
         navigate("/");
-      } else {
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // handled silently in UI toast
     }
   };
 
-  
   const signup = async (name, email, password) => {
     try {
       if (!email || !password || !name) {
@@ -145,22 +153,19 @@ export const AuthProvider = ({ children }) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ name, email, password }),
-        credentials: "include", // ✅ ensures cookie is set
+        credentials: "include",
       });
 
       const data = await response.json();
-      
 
       if (!response.ok) {
         return { ok: false, message: data.message || "Signup failed" };
       }
 
-      // ✅ If successful
       setIsAuthenticated(true);
       setUser(data.user);
       return { ok: true, message: "Signup successful" };
-    } catch (error) {
-      console.error("Error during signup:", error);
+    } catch {
       return { ok: false, message: "An error occurred during signup" };
     }
   };
@@ -170,15 +175,15 @@ export const AuthProvider = ({ children }) => {
       fetch(`${serverUrl}/api/auth/logout`, {
         method: "GET",
         credentials: "include",
-      });
+      }).catch(() => {});
       setIsAuthenticated(false);
       setUser(null);
       setCartItems([]);
       setWishlistItems([]);
       setCheckoutItems([]);
       setProducts([]);
-    } catch (error) {
-      console.error("Error during logout:", error);
+    } catch {
+      // ignore logout reset failure
     }
   };
 

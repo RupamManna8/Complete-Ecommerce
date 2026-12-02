@@ -37,7 +37,7 @@ export const useToast = () => {
   const context = useContext(ToastContext);
   if (!context) {
     return {
-      showToast: (msg) => console.log('Toast:', msg),
+      showToast: () => {},
     };
   }
   return context;

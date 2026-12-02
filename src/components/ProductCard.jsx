@@ -66,8 +66,7 @@ export const ProductCard = ({ product }) => {
           setWishlistItems(data?.wishlist || []);
           showToast("Added to wishlist", "success");
         }
-      } catch (error) {
-        console.error("Error toggling wishlist:", error);
+      } catch {
         showToast("Error updating wishlist", "error");
       }
     },
@@ -116,8 +115,7 @@ export const ProductCard = ({ product }) => {
           setCartItems(data?.cart || []);
           showToast("Added to cart", "success");
         }
-      } catch (error) {
-        console.error("Error toggling cart:", error);
+      } catch {
         showToast("Error updating cart", "error");
       }
     },

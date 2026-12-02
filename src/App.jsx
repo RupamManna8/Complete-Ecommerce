@@ -99,8 +99,8 @@ function AppContent() {
         if (data.message === "done") {
           setIsReady(true);
         }
-      } catch (err) {
-        console.error("Server check failed:", err);
+      } catch {
+        // Server unavailable
       } finally {
         setLoading(false);
       }

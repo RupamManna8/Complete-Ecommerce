@@ -56,8 +56,7 @@ export const ProductDetails = () => {
       if (!response.ok) throw new Error("Product not found");
       const data = await response.json();
       setProduct(data);
-    } catch (error) {
-      console.error("Error fetching product:", error);
+    } catch {
       showToast("Could not load product details", "error");
     } finally {
       setLoading(false);
@@ -116,8 +115,7 @@ export const ProductDetails = () => {
         setWishlistItems(data?.wishlist || []);
         showToast("Saved to wishlist", "success");
       }
-    } catch (error) {
-      console.error("Error updating wishlist:", error);
+    } catch {
       showToast("Error updating wishlist", "error");
     }
   }, [isInWishlist, user, serverUrl, product, showToast, setWishlistItems]);
@@ -159,8 +157,7 @@ export const ProductDetails = () => {
         setCartItems(data?.cart || []);
         showToast("Added to cart", "success");
       }
-    } catch (error) {
-      console.error("Error updating cart:", error);
+    } catch {
       showToast("Error updating cart", "error");
     }
   }, [isInCart, user, serverUrl, product, quantity, showToast, setCartItems]);

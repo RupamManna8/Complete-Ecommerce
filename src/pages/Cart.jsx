@@ -38,8 +38,8 @@ export const Cart = () => {
         if (res.ok) {
           setCartItems(data || []);
         }
-      } catch (err) {
-        console.error("Fetch cart error:", err);
+      } catch {
+        // Ignore fetch cart error
       }
     };
 
@@ -56,8 +56,7 @@ export const Cart = () => {
           credentials: "include",
           body: JSON.stringify({ productId, productQuantity: quantity }),
         });
-      } catch (err) {
-        console.error("Update quantity error:", err);
+      } catch {
         showToast("Failed to update quantity", "error");
       }
     },
@@ -103,8 +102,7 @@ export const Cart = () => {
         setCartItems(data.cart || []);
         showToast("Item removed from cart", "info");
       }
-    } catch (err) {
-      console.error("Remove item error:", err);
+    } catch {
       showToast("Could not remove item", "error");
     }
   };

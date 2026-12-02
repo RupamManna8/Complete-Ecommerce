@@ -19,8 +19,8 @@ const PinValidator = async (pin) => {
     }else if(data[0].Status === "Error"){
       return {message: "Invalid Pin"}
     }
-  } catch (err) {
-    console.log(err);
+  } catch {
+    return undefined;
   }
 };
 

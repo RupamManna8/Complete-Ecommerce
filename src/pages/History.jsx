@@ -22,8 +22,8 @@ export const History = () => {
         withCredentials: true,
       });
       setHistory(res.data || []);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Ignore history fetch error
     } finally {
       setLoading(false);
     }
