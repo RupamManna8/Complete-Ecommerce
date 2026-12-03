@@ -30,7 +30,7 @@ export const Login = () => {
         showToast(res.message || "Welcome back!", "success");
         navigate("/profile");
       } else {
-        showToast("Login failed. Please check your credentials.", "error");
+        showToast(res?.message || "Login failed. Please check your credentials.", "error");
       }
     } catch (error) {
       showToast("Login failed. Please try again.", "error");

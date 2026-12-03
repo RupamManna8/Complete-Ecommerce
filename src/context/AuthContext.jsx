@@ -14,7 +14,6 @@ export const AuthProvider = ({ children }) => {
   const [wishlistItems, setWishlistItems] = useState([]);
   const [products, setProducts] = useState([]);
   const [checkoutItems, setCheckoutItems] = useState([]);
-  const [previousMail, setPreviousMail] = useState(null);
   const [theme, setTheme] = useState("light");
   const navigate = useNavigate();
 
@@ -80,15 +79,20 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
+      const normalizedEmail = (email || "").trim().toLowerCase();
       const response = await fetch(`${serverUrl}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password, AttemptMail: email }),
+        body: JSON.stringify({
+          email: normalizedEmail,
+          password,
+          AttemptMail: normalizedEmail,
+        }),
         credentials: "include",
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data?.user) {
         return { ok: false, message: data?.message || "Invalid credentials" };
@@ -100,7 +104,7 @@ export const AuthProvider = ({ children }) => {
       setUser(data.user);
       return { ok: true, message: data.message };
     } catch {
-      return { ok: false, error: "An error occurred during login" };
+      return { ok: false, message: "An error occurred during login" };
     }
   };
 
@@ -126,25 +130,16 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (name, email, password) => {
     try {
-      if (!email || !password || !name) {
+      const trimmedName = (name || "").trim();
+      const normalizedEmail = (email || "").trim().toLowerCase();
+
+      if (!trimmedName || !normalizedEmail || !password) {
         return { ok: false, message: "Please fill all fields" };
       }
-      if (previousMail === email && previousMail !== null) {
-        return { ok: false, message: "Enter a valid email id" };
-      }
-      const res = await fetch(`${serverUrl}/api/auth/check-mail`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
 
-      const checkData = await res.json();
-
-      if (checkData.result === false) {
-        setPreviousMail(email);
-        return { ok: false, message: "Enter a valid email id" };
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(normalizedEmail)) {
+        return { ok: false, message: "Please enter a valid email address" };
       }
 
       const response = await fetch(`${serverUrl}/api/auth/signup`, {
@@ -152,18 +147,24 @@ export const AuthProvider = ({ children }) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({
+          name: trimmedName,
+          email: normalizedEmail,
+          password,
+        }),
         credentials: "include",
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        return { ok: false, message: data.message || "Signup failed" };
+      if (!response.ok || !data?.user) {
+        return { ok: false, message: data?.message || "Signup failed" };
       }
 
       setIsAuthenticated(true);
       setUser(data.user);
+      setCartItems(data.user.cart || []);
+      setWishlistItems(data.user.wishlist || []);
       return { ok: true, message: "Signup successful" };
     } catch {
       return { ok: false, message: "An error occurred during signup" };
