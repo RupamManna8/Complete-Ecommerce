@@ -251,10 +251,10 @@ export const ProductDetails = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 pb-28 md:pb-12 transition-theme">
       {/* Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-brand-muted overflow-x-auto">
+      <div className="flex items-center justify-between gap-3 mb-5 sm:mb-8">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-mono uppercase tracking-wider text-brand-muted overflow-x-auto scrollbar-none whitespace-nowrap">
           <Link to="/" className="hover:text-brand-orange transition-colors">Home</Link>
           <span>/</span>
           <Link to="/products" className="hover:text-brand-orange transition-colors">Shop</Link>
@@ -270,14 +270,14 @@ export const ProductDetails = () => {
               <span>/</span>
             </>
           )}
-          <span className="text-brand-text dark:text-brand-bg truncate max-w-[200px]">
+          <span className="text-brand-text dark:text-brand-bg truncate max-w-[140px] sm:max-w-[200px]">
             {product.name}
           </span>
         </div>
 
         <button
           onClick={handleShare}
-          className="flex items-center gap-1.5 text-xs font-medium text-brand-muted hover:text-brand-orange transition-colors px-3 py-1.5 rounded-full border border-brand-border dark:border-brand-dark-border hover:border-brand-orange"
+          className="flex items-center gap-1.5 text-xs font-medium text-brand-muted hover:text-brand-orange transition-colors px-3 py-1.5 rounded-full border border-brand-border dark:border-brand-dark-border hover:border-brand-orange shrink-0"
         >
           {copiedLink ? <Check size={14} className="text-emerald-500" /> : <Share2 size={14} />}
           <span>{copiedLink ? "Copied" : "Share"}</span>
@@ -332,7 +332,7 @@ export const ProductDetails = () => {
                       (currentImageIndex - 1 + product.images.length) % product.images.length
                     )
                   }
-                  className="absolute left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/90 dark:bg-brand-dark/90 text-brand-text dark:text-brand-bg shadow-md hover:bg-brand-orange hover:text-white transition-all opacity-0 group-hover:opacity-100"
+                  className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-white/90 dark:bg-brand-dark/90 text-brand-text dark:text-brand-bg shadow-md hover:bg-brand-orange hover:text-white transition-all opacity-85 md:opacity-0 md:group-hover:opacity-100"
                   aria-label="Previous image"
                 >
                   <ChevronLeft size={20} />
@@ -342,7 +342,7 @@ export const ProductDetails = () => {
                   onClick={() =>
                     setCurrentImageIndex((currentImageIndex + 1) % product.images.length)
                   }
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/90 dark:bg-brand-dark/90 text-brand-text dark:text-brand-bg shadow-md hover:bg-brand-orange hover:text-white transition-all opacity-0 group-hover:opacity-100"
+                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-white/90 dark:bg-brand-dark/90 text-brand-text dark:text-brand-bg shadow-md hover:bg-brand-orange hover:text-white transition-all opacity-85 md:opacity-0 md:group-hover:opacity-100"
                   aria-label="Next image"
                 >
                   <ChevronRight size={20} />
@@ -629,6 +629,55 @@ export const ProductDetails = () => {
           ))}
         </div>
       </section>
+
+      {/* Sticky Mobile Bottom Action Bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-brand-surface/95 dark:bg-brand-dark/95 backdrop-blur-md border-t border-brand-border dark:border-brand-dark-border px-3 pt-2.5 pb-safe shadow-lg">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 pr-1">
+            <span className="block text-[10px] font-mono uppercase text-brand-muted">Price</span>
+            <span className="font-mono text-sm font-extrabold text-brand-text dark:text-brand-bg whitespace-nowrap">
+              {price}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleWishlist}
+            aria-label={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 transition-colors ${
+              isInWishlist
+                ? "bg-brand-orange border-brand-orange text-white"
+                : "border-brand-border dark:border-brand-dark-border text-brand-muted"
+            }`}
+          >
+            <Heart size={17} className={isInWishlist ? "fill-white" : ""} />
+          </button>
+
+          <Button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            variant={isInCart ? "secondary" : "outline"}
+            size="sm"
+            className="flex-1 py-2.5 text-xs font-semibold"
+          >
+            <ShoppingCart size={15} className="mr-1" />
+            {isInCart ? "In Cart" : "Add"}
+          </Button>
+
+          <Button
+            type="button"
+            onClick={handleBuyNow}
+            disabled={isOutOfStock}
+            variant="primary"
+            size="sm"
+            className="flex-1 py-2.5 text-xs font-semibold"
+          >
+            <Zap size={15} className="mr-1" />
+            Buy Now
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };

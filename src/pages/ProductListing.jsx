@@ -274,7 +274,7 @@ export const ProductListing = () => {
   }, [page, totalPages, loading, isSearching, updateParams]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6 sm:space-y-8">
       {/* ================= BREADCRUMBS & PAGE HEADER ================= */}
       <div className="space-y-3 pb-6 border-b border-brand-border dark:border-brand-dark-border">
         {/* Breadcrumb Navigation */}
@@ -307,9 +307,9 @@ export const ProductListing = () => {
 
       {/* ================= CONTROLS TOOLBAR (SEARCH + FILTERS + SORT) ================= */}
       <div className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           {/* Autocomplete Search Bar */}
-          <div ref={searchContainerRef} className="relative flex-1 max-w-md">
+          <div ref={searchContainerRef} className="relative flex-1 w-full md:max-w-md">
             <div className="relative">
               <Search
                 size={16}
@@ -327,7 +327,7 @@ export const ProductListing = () => {
                   }
                 }}
                 placeholder="Search products, brands, materials..."
-                className="w-full pl-9 pr-9 py-2 text-sm bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg placeholder:text-brand-muted/70 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange"
+                className="w-full pl-9 pr-9 py-2.5 sm:py-2 text-sm bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg placeholder:text-brand-muted/70 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange"
                 aria-label="Search products"
                 aria-expanded={showSuggestions && suggestions.length > 0}
                 aria-autocomplete="list"
@@ -382,14 +382,14 @@ export const ProductListing = () => {
           </div>
 
           {/* Right Controls: Sort & Mobile Filter Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 w-full md:w-auto">
             {/* Sorting Dropdown */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-1 md:flex-initial">
               <ArrowUpDown size={14} className="text-brand-muted hidden sm:block" />
               <select
                 value={sort}
                 onChange={(e) => updateParams({ sort: e.target.value, page: 1 })}
-                className="px-3 py-2 text-xs font-medium bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg focus:outline-none focus:border-brand-orange cursor-pointer"
+                className="w-full md:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg focus:outline-none focus:border-brand-orange cursor-pointer"
               >
                 <option value="latest">Sort: Latest Drops</option>
                 <option value="price-low">Price: Low to High</option>
@@ -403,13 +403,61 @@ export const ProductListing = () => {
             <button
               type="button"
               onClick={() => setShowMobileFilters(!showMobileFilters)}
-              className="md:hidden flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-brand-border dark:border-brand-dark-border rounded-lg bg-white dark:bg-brand-dark-card"
+              className="md:hidden flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold border border-brand-border dark:border-brand-dark-border rounded-lg bg-white dark:bg-brand-dark-card text-brand-text dark:text-brand-bg shrink-0"
+              aria-expanded={showMobileFilters}
             >
-              <SlidersHorizontal size={14} />
+              <SlidersHorizontal size={14} className="text-brand-orange" />
               <span>Filter</span>
             </button>
           </div>
         </div>
+
+        {/* Mobile Expandable Filter & Sort Sheet */}
+        <AnimatePresence>
+          {showMobileFilters && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden overflow-hidden rounded-xl border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card p-4 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono uppercase tracking-wider font-bold text-brand-text dark:text-brand-bg">
+                  Departments
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowMobileFilters(false)}
+                  className="text-xs text-brand-muted hover:text-brand-text dark:hover:text-white"
+                >
+                  Done
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {CATEGORIES.map((cat) => {
+                  const isActive = cat.slug
+                    ? rawCategoryParam.toLowerCase() === cat.slug.toLowerCase() || resolvedCategory === cat.dbName
+                    : !rawCategoryParam;
+                  return (
+                    <Link
+                      key={cat.slug}
+                      to={cat.slug ? `/products/${cat.slug}` : "/products"}
+                      onClick={() => setShowMobileFilters(false)}
+                      className={`px-3 py-2 text-xs font-medium rounded-lg text-center transition-colors ${
+                        isActive
+                          ? "bg-brand-orange text-white font-semibold"
+                          : "bg-brand-bg dark:bg-brand-dark border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
+                      }`}
+                    >
+                      {cat.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Category Horizontal Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -455,7 +503,7 @@ export const ProductListing = () => {
         <ProductLoader count={12} />
       ) : products.length > 0 ? (
         <div className="space-y-8">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {products.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}

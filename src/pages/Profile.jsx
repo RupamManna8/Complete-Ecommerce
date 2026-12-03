@@ -348,8 +348,8 @@ export const Profile = () => {
 
         {/* Right: Saved Addresses Management (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="p-6 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm">
-            <div className="flex items-center justify-between pb-5 mb-6 border-b border-brand-border dark:border-brand-dark-border">
+          <div className="p-4 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-brand-border dark:border-brand-dark-border">
               <div>
                 <h2 className="font-heading text-xl font-bold text-brand-text dark:text-brand-bg">
                   Saved Delivery Addresses
@@ -490,7 +490,7 @@ export const Profile = () => {
                         placeholder="10-digit mobile"
                         maxLength={10}
                         disabled={!fetchedAddressData}
-                        className="flex-1 px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg font-mono text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                        className="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg font-mono text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
                       />
                       <Button
                         type="button"

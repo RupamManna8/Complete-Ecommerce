@@ -64,10 +64,10 @@ export const Footer = () => {
       </div>
 
       {/* Main Footer Links */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10">
           {/* Brand Col */}
-          <div className="md:col-span-4 space-y-4">
+          <div className="col-span-2 md:col-span-4 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2 group">
               <img
                 src="/favicon.svg"
@@ -89,7 +89,7 @@ export const Footer = () => {
           </div>
 
           {/* Shop Links */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="col-span-1 md:col-span-2 space-y-3">
             <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-orange">
               Collections
             </h4>
@@ -123,7 +123,7 @@ export const Footer = () => {
           </div>
 
           {/* Customer Support */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="col-span-1 md:col-span-2 space-y-3">
             <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-orange">
               Support
             </h4>
@@ -152,7 +152,7 @@ export const Footer = () => {
           </div>
 
           {/* Newsletter Subscription */}
-          <div className="md:col-span-4 space-y-3">
+          <div className="col-span-2 md:col-span-4 space-y-3">
             <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-orange">
               Newsletter
             </h4>
@@ -161,18 +161,18 @@ export const Footer = () => {
             </p>
 
             <form onSubmit={handleSubscribe} className="space-y-2">
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="email"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Enter your email"
                   required
-                  className="flex-1 px-3.5 py-2 text-sm bg-white/[0.05] border border-brand-dark-border rounded-lg text-white placeholder:text-brand-dark-muted focus:outline-none focus:border-brand-orange"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 text-sm bg-white/[0.05] border border-brand-dark-border rounded-lg text-white placeholder:text-brand-dark-muted focus:outline-none focus:border-brand-orange"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 sm:py-2 bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
                 >
                   <span>Join</span>
                   <ArrowRight size={14} />

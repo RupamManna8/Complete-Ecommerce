@@ -57,7 +57,7 @@ export const Signup = () => {
         transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-8 relative overflow-hidden">
+        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-5 sm:p-8 relative overflow-hidden">
           {loading && (
             <div className="absolute inset-0 bg-brand-surface/80 dark:bg-brand-dark-card/80 backdrop-blur-sm flex flex-col items-center justify-center z-50">
               <BrandLoader size="md" message="Setting up your account..." />
@@ -155,7 +155,7 @@ export const Signup = () => {
             </div>
 
             {/* Google OAuth Button */}
-            <div className="flex justify-center">
+            <div className="flex justify-center overflow-hidden max-w-full">
               <GoogleLogin
                 onSuccess={async (res) => {
                   setLoading(true);
@@ -171,7 +171,7 @@ export const Signup = () => {
                 shape="rectangular"
                 theme="outline"
                 text="signup_with"
-                width="320"
+                width="260"
               />
             </div>
           </form>

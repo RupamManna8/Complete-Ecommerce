@@ -104,14 +104,14 @@ export const Wishlist = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 transition-theme">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 pb-5 sm:pb-6 mb-6 sm:mb-8 border-b border-brand-border dark:border-brand-dark-border">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
             Saved Favorites
           </span>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
+          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
             My Wishlist
           </h1>
         </div>
@@ -121,7 +121,7 @@ export const Wishlist = () => {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {wishlistItems.map((item, index) => {
           const inCart = isItemInCart(item.productId);
           const formattedPrice =
@@ -151,7 +151,7 @@ export const Wishlist = () => {
                     e.stopPropagation();
                     handleRemove(item.productId);
                   }}
-                  className="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-brand-dark/90 text-brand-muted hover:text-red-500 shadow-sm transition-colors"
+                  className="absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/95 dark:bg-brand-dark/90 text-brand-muted hover:text-red-500 shadow-sm transition-colors"
                   aria-label="Remove from wishlist"
                 >
                   <Trash2 size={15} />
@@ -159,15 +159,15 @@ export const Wishlist = () => {
               </div>
 
               {/* Product Info & Action */}
-              <div className="p-5 flex flex-col flex-1 justify-between">
+              <div className="p-3 sm:p-5 flex flex-col flex-1 justify-between">
                 <div>
                   <h3
                     onClick={() => navigate(`/product/${item.productId}`)}
-                    className="font-heading font-bold text-sm text-brand-text dark:text-brand-bg hover:text-brand-orange cursor-pointer transition-colors line-clamp-1 mb-2"
+                    className="font-heading font-bold text-xs sm:text-sm text-brand-text dark:text-brand-bg hover:text-brand-orange cursor-pointer transition-colors line-clamp-1 mb-1.5 sm:mb-2"
                   >
                     {item.productName}
                   </h3>
-                  <div className="font-mono text-lg font-bold text-brand-text dark:text-brand-bg mb-4">
+                  <div className="font-mono text-sm sm:text-lg font-bold text-brand-text dark:text-brand-bg mb-3 sm:mb-4">
                     {formattedPrice}
                   </div>
                 </div>

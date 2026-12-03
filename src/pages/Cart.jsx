@@ -154,9 +154,9 @@ export const Cart = () => {
 
   /* Cart Layout */
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 pb-28 lg:pb-10 transition-theme">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 pb-5 sm:pb-6 mb-6 sm:mb-8 border-b border-brand-border dark:border-brand-dark-border">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
             LumGrid Bag
@@ -361,6 +361,29 @@ export const Cart = () => {
               <span>Encrypted 256-bit SSL Checkout</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Sticky Mobile Checkout Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-brand-surface/95 dark:bg-brand-dark/95 backdrop-blur-md border-t border-brand-border dark:border-brand-dark-border px-4 pt-3 pb-safe shadow-lg">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-brand-muted">
+              Total ({cartItems.length} {cartItems.length === 1 ? "item" : "items"})
+            </span>
+            <span className="font-mono text-lg font-extrabold text-brand-text dark:text-brand-bg">
+              {formatInr(total)}
+            </span>
+          </div>
+          <Button
+            onClick={handleCheckout}
+            variant="primary"
+            size="md"
+            className="px-6 py-3 text-xs font-semibold flex items-center gap-1.5 shrink-0"
+          >
+            <span>Checkout</span>
+            <ArrowRight size={15} />
+          </Button>
         </div>
       </div>
     </div>

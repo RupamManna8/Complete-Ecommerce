@@ -59,32 +59,32 @@ export const Home = () => {
   };
 
   return (
-    <div className="space-y-16 sm:space-y-24 pb-16">
+    <div className="space-y-12 sm:space-y-24 pb-12 sm:pb-16">
       {/* ================= SECTION 1: SPLIT HERO ================= */}
       <section className="border-b border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card transition-theme">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             {/* Left Column: Editorial Copy */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-xs font-mono uppercase tracking-widest text-brand-muted dark:text-brand-dark-muted">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-[11px] sm:text-xs font-mono uppercase tracking-widest text-brand-muted dark:text-brand-dark-muted">
                 <span className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
                 LumGrid Autumn / Winter Collection
               </div>
 
-              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-text dark:text-brand-bg leading-[1.08]">
+              <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-text dark:text-brand-bg leading-[1.08]">
                 Precision Crafted.
                 <br />
                 <span className="text-brand-orange">Engineered</span> For Life.
               </h1>
 
-              <p className="text-base sm:text-lg text-brand-muted dark:text-brand-dark-muted max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-lg text-brand-muted dark:text-brand-dark-muted max-w-xl leading-relaxed">
                 Contemporary men's streetwear, tailored apparel, and high-performance electronic accessories. Built with durable materials and refined aesthetics for the modern city.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1 sm:pt-2">
                 <Link
                   to="/products"
-                  className="px-6 py-3.5 bg-brand-orange hover:bg-brand-orange-hover active:bg-brand-orange text-white text-sm font-semibold tracking-wide uppercase rounded-lg shadow-sm transition-colors inline-flex items-center gap-2"
+                  className="px-6 py-3.5 bg-brand-orange hover:bg-brand-orange-hover active:bg-brand-orange text-white text-sm font-semibold tracking-wide uppercase rounded-lg shadow-sm transition-colors inline-flex items-center justify-center gap-2"
                 >
                   <span>Explore Collection</span>
                   <ArrowRight size={16} />
@@ -92,14 +92,14 @@ export const Home = () => {
 
                 <a
                   href="#categories"
-                  className="px-6 py-3.5 border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg hover:bg-black/[0.04] dark:hover:bg-white/[0.04] text-sm font-semibold tracking-wide uppercase rounded-lg transition-colors"
+                  className="px-6 py-3.5 border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg hover:bg-black/[0.04] dark:hover:bg-white/[0.04] text-sm font-semibold tracking-wide uppercase rounded-lg transition-colors text-center"
                 >
                   Shop Categories
                 </a>
               </div>
 
               {/* Quick Spec Metrics */}
-              <div className="pt-6 border-t border-brand-border dark:border-brand-dark-border grid grid-cols-3 gap-6 max-w-md">
+              <div className="pt-5 sm:pt-6 border-t border-brand-border dark:border-brand-dark-border grid grid-cols-3 gap-3 sm:gap-6 max-w-md">
                 <div>
                   <p className="font-mono text-xl sm:text-2xl font-bold text-brand-text dark:text-brand-bg">50+</p>
                   <p className="text-xs text-brand-muted dark:text-brand-dark-muted uppercase font-mono">Curated Drops</p>
@@ -173,11 +173,11 @@ export const Home = () => {
         </div>
 
         {/* Asymmetrical 3-Card Category Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
           {/* Card 1: T-Shirts (Span 4) */}
           <Link
             to="/products/tshirts"
-            className="group relative md:col-span-4 rounded-xl overflow-hidden border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card aspect-[3/4] flex flex-col justify-end p-6"
+            className="group relative md:col-span-4 rounded-xl overflow-hidden border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card aspect-[4/3] sm:aspect-[16/10] md:aspect-[3/4] flex flex-col justify-end p-5 sm:p-6"
           >
             <img
               src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80"
@@ -203,7 +203,7 @@ export const Home = () => {
           {/* Card 2: Pants & Denim (Span 4) */}
           <Link
             to="/products/pants"
-            className="group relative md:col-span-4 rounded-xl overflow-hidden border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card aspect-[3/4] flex flex-col justify-end p-6"
+            className="group relative md:col-span-4 rounded-xl overflow-hidden border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card aspect-[4/3] sm:aspect-[16/10] md:aspect-[3/4] flex flex-col justify-end p-5 sm:p-6"
           >
             <img
               src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&auto=format&fit=crop&q=80"
@@ -229,7 +229,7 @@ export const Home = () => {
           {/* Card 3: Electronics (Span 4) */}
           <Link
             to="/products/electronics"
-            className="group relative md:col-span-4 rounded-xl overflow-hidden border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card aspect-[3/4] flex flex-col justify-end p-6"
+            className="group relative md:col-span-4 rounded-xl overflow-hidden border border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-card aspect-[4/3] sm:aspect-[16/10] md:aspect-[3/4] flex flex-col justify-end p-5 sm:p-6"
           >
             <img
               src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=800&auto=format&fit=crop&q=80"
@@ -277,7 +277,7 @@ export const Home = () => {
         {loading ? (
           <ProductLoader count={8} />
         ) : featuredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {featuredProducts.slice(0, 8).map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
@@ -291,7 +291,7 @@ export const Home = () => {
 
       {/* ================= SECTION 4: VALUE PROPOSITION ================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl p-8 sm:p-12">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl p-6 sm:p-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 divide-y md:divide-y-0 md:divide-x divide-brand-border dark:divide-brand-dark-border">
             <div className="space-y-3 pt-6 md:pt-0">
               <div className="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center">
@@ -334,7 +334,7 @@ export const Home = () => {
 
       {/* ================= SECTION 5: BRAND STATEMENT ================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-2xl overflow-hidden bg-brand-dark text-white p-8 sm:p-14 border border-brand-dark-border">
+        <div className="relative rounded-2xl overflow-hidden bg-brand-dark text-white p-6 sm:p-14 border border-brand-dark-border">
           <div className="max-w-2xl space-y-4 relative z-10">
             <span className="font-mono text-xs uppercase tracking-widest text-brand-orange font-bold">
               The LumGrid Philosophy
@@ -372,18 +372,18 @@ export const Home = () => {
           </p>
 
           <form onSubmit={handleSubscribe} className="pt-2 max-w-md mx-auto">
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="email"
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Enter your email address"
                 required
-                className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg focus:outline-none focus:border-brand-orange"
+                className="flex-1 min-w-0 px-4 py-3 sm:py-2.5 text-sm bg-white dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-lg text-brand-text dark:text-brand-bg focus:outline-none focus:border-brand-orange"
               />
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors"
+                className="px-5 py-3 sm:py-2.5 bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors shrink-0"
               >
                 Subscribe
               </button>

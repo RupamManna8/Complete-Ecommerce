@@ -115,15 +115,15 @@ export const History = () => {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border p-6 shadow-sm"
+                className="rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border p-4 sm:p-6 shadow-sm"
               >
                 {/* Order Top Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border dark:border-brand-dark-border">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-brand-border dark:border-brand-dark-border">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
                     <span className="font-mono text-xs uppercase tracking-wider text-brand-muted">
                       Order ID:
                     </span>
-                    <span className="font-mono font-bold text-sm text-brand-text dark:text-brand-bg">
+                    <span className="font-mono font-bold text-xs sm:text-sm text-brand-text dark:text-brand-bg break-all sm:break-normal">
                       {order.orderId}
                     </span>
                     <span className="text-brand-muted text-xs">•</span>
@@ -211,7 +211,7 @@ export const History = () => {
                       <span className="font-mono uppercase tracking-wider text-brand-muted block mb-1">
                         Destination
                       </span>
-                      <p className="text-brand-text dark:text-brand-bg truncate">
+                      <p className="text-brand-text dark:text-brand-bg break-words">
                         {order.shippingAddress.street}, {order.shippingAddress.city},{" "}
                         {order.shippingAddress.state} - {order.shippingAddress.pincode}
                       </p>

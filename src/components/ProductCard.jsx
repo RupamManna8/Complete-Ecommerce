@@ -147,21 +147,21 @@ export const ProductCard = ({ product }) => {
 
         {/* Discount Badge */}
         {hasDiscount && (
-          <div className="absolute top-2.5 left-2.5 bg-brand-orange text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded tracking-wide shadow-sm">
+          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 bg-brand-orange text-white text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded tracking-wide shadow-sm">
             SAVE {discountPercent}%
           </div>
         )}
 
-        {/* Action Controls Overlay */}
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        {/* Action Controls Overlay: Always visible on touch/mobile, hover-revealed on desktop */}
+        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
           {/* Wishlist Button */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.9 }}
             onClick={handleToggleWishlist}
-            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInWishlist
+            className={`w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInWishlist
               ? "bg-rose-500 text-white"
-              : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
+              : "bg-white/95 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-rose-500 hover:text-white"
               }`}
             title={isInWishlist ? "Remove from wishlist" : "Save to wishlist"}
             aria-label="Wishlist"
@@ -175,9 +175,9 @@ export const ProductCard = ({ product }) => {
             whileTap={{ scale: 0.9 }}
             onClick={handleToggleCart}
             disabled={product.stock < 1}
-            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInCart
+            className={`w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${isInCart
               ? "bg-brand-dark text-white dark:bg-brand-orange"
-              : "bg-white/90 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
+              : "bg-white/95 text-brand-text dark:bg-brand-dark/90 dark:text-brand-bg hover:bg-brand-orange hover:text-white"
               } ${product.stock < 1 ? "opacity-40 cursor-not-allowed" : ""}`}
             title={isInCart ? "Remove from cart" : "Quick Add to cart"}
             aria-label="Add to cart"
@@ -197,9 +197,9 @@ export const ProductCard = ({ product }) => {
       </div>
 
       {/* Product Information */}
-      <div className="p-3.5 space-y-1.5">
+      <div className="p-2.5 sm:p-3.5 space-y-1 sm:space-y-1.5">
         {/* Brand & Category */}
-        <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-brand-muted dark:text-brand-dark-muted">
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-brand-muted dark:text-brand-dark-muted">
           <span className="truncate">{product.brand || "LumGrid"}</span>
           <span className="truncate ml-2">{product.category}</span>
         </div>
@@ -207,7 +207,7 @@ export const ProductCard = ({ product }) => {
         {/* Product Title */}
         <h3
           title={product.name}
-          className="font-heading font-semibold text-sm text-brand-text dark:text-brand-bg line-clamp-1 group-hover:text-brand-orange transition-colors"
+          className="font-heading font-semibold text-xs sm:text-sm text-brand-text dark:text-brand-bg line-clamp-1 group-hover:text-brand-orange transition-colors"
         >
           {product.name}
         </h3>
@@ -224,12 +224,12 @@ export const ProductCard = ({ product }) => {
         </div>
 
         {/* Price & Savings */}
-        <div className="flex items-baseline gap-2 pt-1">
-          <span className="font-mono font-bold text-base text-brand-text dark:text-brand-bg">
+        <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 pt-0.5 sm:pt-1">
+          <span className="font-mono font-bold text-sm sm:text-base text-brand-text dark:text-brand-bg">
             {formatInr(product.price)}
           </span>
           {hasDiscount && (
-            <span className="font-mono text-xs text-brand-muted dark:text-brand-dark-muted line-through">
+            <span className="font-mono text-[11px] sm:text-xs text-brand-muted dark:text-brand-dark-muted line-through">
               {formatInr(product.compareAtPrice)}
             </span>
           )}

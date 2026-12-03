@@ -41,6 +41,7 @@ export const Checkout = () => {
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [fetchedAddressData, setFetchedAddressData] = useState(null);
   const [isLoadingPincode, setIsLoadingPincode] = useState(false);
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   const [shippingInfo, setShippingInfo] = useState({
     name: "",
@@ -490,14 +491,14 @@ export const Checkout = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-theme">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 pb-28 lg:pb-10 transition-theme">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-brand-border dark:border-brand-dark-border">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-5 sm:pb-6 mb-6 sm:mb-8 border-b border-brand-border dark:border-brand-dark-border">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-brand-orange font-semibold">
             Secure Checkout
           </span>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
+          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight mt-1">
             Complete Your Order
           </h1>
         </div>
@@ -507,11 +508,56 @@ export const Checkout = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      {/* Mobile Collapsible Order Summary Accordion */}
+      <div className="lg:hidden mb-6 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border overflow-hidden shadow-sm">
+        <button
+          type="button"
+          onClick={() => setShowMobileSummary(!showMobileSummary)}
+          className="w-full px-4 py-3.5 flex items-center justify-between text-left"
+        >
+          <div className="flex items-center gap-2">
+            <span className="font-heading text-sm font-bold text-brand-text dark:text-brand-bg">
+              Order Summary ({checkoutItems.length})
+            </span>
+            <span className="text-xs font-mono text-brand-orange">
+              {showMobileSummary ? "Hide" : "Show"}
+            </span>
+          </div>
+          <span className="font-mono text-base font-extrabold text-brand-text dark:text-brand-bg">
+            {formatInr(total)}
+          </span>
+        </button>
+        {showMobileSummary && (
+          <div className="px-4 pb-4 pt-2 border-t border-brand-border dark:border-brand-dark-border space-y-3">
+            {checkoutItems.map((item) => (
+              <div key={item.productId} className="flex items-center justify-between gap-3 text-xs">
+                <span className="truncate text-brand-text dark:text-brand-bg flex-1">
+                  {item.productQuantity}× {item.productName}
+                </span>
+                <span className="font-mono font-semibold text-brand-text dark:text-brand-bg shrink-0">
+                  {formatInr((item.productPrice || 0) * (item.productQuantity || 1))}
+                </span>
+              </div>
+            ))}
+            <div className="pt-2 border-t border-brand-border/60 dark:border-brand-dark-border/60 space-y-1 text-xs font-mono text-brand-muted">
+              <div className="flex justify-between">
+                <span>Shipping</span>
+                <span>{shipping === 0 ? "FREE" : formatInr(shipping)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Estimated Tax (8%)</span>
+                <span>{formatInr(tax)}</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
         {/* Left Column: Delivery & Payment Details (7 cols) */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 space-y-6 sm:space-y-8">
           {/* Step 1: Shipping Address */}
-          <div className="p-6 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm">
+          <div className="p-4 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-brand-orange text-white flex items-center justify-center font-mono text-sm font-bold">
@@ -684,7 +730,7 @@ export const Checkout = () => {
                         placeholder="10-digit mobile"
                         maxLength={10}
                         disabled={!fetchedAddressData}
-                        className="flex-1 px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg font-mono text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                        className="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg font-mono text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
                       />
                       <Button
                         type="button"
@@ -946,6 +992,30 @@ export const Checkout = () => {
               <span>Guaranteed safe checkout & fraud protection</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Sticky Mobile Place Order Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-brand-surface/95 dark:bg-brand-dark/95 backdrop-blur-md border-t border-brand-border dark:border-brand-dark-border px-4 pt-3 pb-safe shadow-lg">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-brand-muted">
+              Grand Total
+            </span>
+            <span className="font-mono text-lg font-extrabold text-brand-text dark:text-brand-bg">
+              {formatInr(total)}
+            </span>
+          </div>
+          <Button
+            type="button"
+            onClick={handleOpenBotPopup}
+            variant="primary"
+            size="md"
+            className="px-5 py-3 text-xs font-semibold flex items-center gap-1.5 shrink-0"
+          >
+            <Sparkles size={14} />
+            <span>Place Order</span>
+          </Button>
         </div>
       </div>
 

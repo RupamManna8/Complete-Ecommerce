@@ -71,20 +71,20 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-brand-surface/90 dark:bg-brand-dark/90 backdrop-blur-md border-b border-brand-border dark:border-brand-dark-border transition-theme">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16">
           {/* ================= LEFT: BRAND WORDMARK ================= */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-4 lg:gap-8 min-w-0">
             <Link
               to="/"
-              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded"
+              className="flex items-center gap-2 sm:gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange rounded shrink-0"
             >
               <img
                 src="/favicon.svg"
                 alt="LumGrid logo"
-                className="w-8 h-8 rounded-lg shadow-sm group-hover:scale-105 transition-transform"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shadow-sm group-hover:scale-105 transition-transform"
               />
-              <span className="font-heading font-extrabold text-xl tracking-tight text-brand-text dark:text-brand-bg">
+              <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-brand-text dark:text-brand-bg">
                 LUM<span className="text-brand-orange">GRID</span>
               </span>
             </Link>
@@ -180,7 +180,7 @@ export const Navbar = () => {
           </div>
 
           {/* ================= RIGHT: ACTIONS & ACCOUNT ================= */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             {/* Search Button */}
             <Link
               to="/products?focusSearch=1"
@@ -363,43 +363,60 @@ export const Navbar = () => {
             transition={{ duration: 0.2, ease: "easeInOut" }}
             className="md:hidden border-t border-brand-border dark:border-brand-dark-border bg-brand-surface dark:bg-brand-dark-card overflow-hidden"
           >
-            <div className="px-4 py-5 space-y-4">
+            <div className="px-4 py-4 space-y-4 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
               <nav className="flex flex-col gap-1 text-sm font-medium">
                 <Link
                   to="/"
-                  className="px-3 py-2 rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
+                  className="px-3 py-2.5 rounded-xl hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
                 >
                   Home
                 </Link>
                 <Link
                   to="/products"
-                  className="px-3 py-2 rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
+                  className="px-3 py-2.5 rounded-xl hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
                 >
                   All Products
                 </Link>
+                <Link
+                  to="/products?sort=featured"
+                  className="px-3 py-2.5 rounded-xl hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-text dark:text-brand-bg"
+                >
+                  Featured Drops
+                </Link>
 
-                <div className="pt-2 pb-1 px-3 text-xs font-mono uppercase tracking-wider text-brand-muted">
+                <div className="pt-3 pb-1 px-3 text-[11px] font-mono uppercase tracking-wider text-brand-muted">
                   Categories
                 </div>
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    to={`/products/${cat.slug}`}
-                    className="px-3 py-1.5 text-sm rounded-lg hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
+                <div className="grid grid-cols-1 gap-1">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat.slug}
+                      to={`/products/${cat.slug}`}
+                      className="px-3 py-2.5 text-sm rounded-xl hover:bg-brand-bg dark:hover:bg-brand-dark text-brand-muted hover:text-brand-text dark:text-brand-dark-muted dark:hover:text-brand-bg flex items-center justify-between"
+                    >
+                      <span>{cat.name}</span>
+                      <span className="text-xs font-mono text-brand-orange">→</span>
+                    </Link>
+                  ))}
+                </div>
               </nav>
 
               <div className="border-t border-brand-border dark:border-brand-dark-border pt-4">
                 {user ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-3 px-3 py-2 bg-brand-bg dark:bg-brand-dark rounded-lg">
-                      <div className="w-8 h-8 rounded-full bg-brand-orange/20 text-brand-orange flex items-center justify-center font-bold text-xs">
-                        {user.name?.charAt(0) || "U"}
-                      </div>
-                      <div className="flex-1 truncate">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-3 px-3 py-2.5 bg-brand-bg dark:bg-brand-dark rounded-xl">
+                      {user.picture ? (
+                        <img
+                          src={user.picture}
+                          alt={user.name || "User"}
+                          className="w-9 h-9 rounded-full object-cover border border-brand-border dark:border-brand-dark-border shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-brand-orange/20 text-brand-orange flex items-center justify-center font-bold text-xs shrink-0">
+                          {user.name?.charAt(0).toUpperCase() || "U"}
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
                         <div className="text-sm font-semibold text-brand-text dark:text-brand-bg truncate">
                           {user.name}
                         </div>
@@ -407,16 +424,16 @@ export const Navbar = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-2">
+                    <div className="grid grid-cols-2 gap-2 pt-1">
                       <Link
                         to="/profile"
-                        className="text-center px-3 py-2 text-xs font-semibold rounded-lg border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
+                        className="text-center px-3 py-2.5 text-xs font-semibold rounded-xl border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
                       >
                         Profile
                       </Link>
                       <Link
                         to="/history"
-                        className="text-center px-3 py-2 text-xs font-semibold rounded-lg border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
+                        className="text-center px-3 py-2.5 text-xs font-semibold rounded-xl border border-brand-border dark:border-brand-dark-border text-brand-text dark:text-brand-bg"
                       >
                         Orders
                       </Link>
@@ -429,22 +446,22 @@ export const Navbar = () => {
                         setIsMenuOpen(false);
                         navigate("/");
                       }}
-                      className="w-full text-center px-3 py-2 text-xs font-semibold rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20"
+                      className="w-full text-center px-3 py-2.5 text-xs font-semibold rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20"
                     >
                       Sign Out
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <Link
                       to="/login"
-                      className="w-full text-center py-2.5 text-xs font-bold uppercase tracking-wider bg-brand-orange text-white rounded-lg"
+                      className="text-center py-2.5 text-xs font-bold uppercase tracking-wider bg-brand-orange text-white rounded-xl"
                     >
                       Sign In
                     </Link>
                     <Link
                       to="/signup"
-                      className="w-full text-center py-2 text-xs font-semibold uppercase tracking-wider text-brand-text dark:text-brand-bg border border-brand-border dark:border-brand-dark-border rounded-lg"
+                      className="text-center py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-text dark:text-brand-bg border border-brand-border dark:border-brand-dark-border rounded-xl"
                     >
                       Create Account
                     </Link>
