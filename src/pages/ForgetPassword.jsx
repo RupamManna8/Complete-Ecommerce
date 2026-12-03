@@ -1,6 +1,6 @@
 import axios from "axios";
 import React, { useContext, useState, useEffect } from "react";
-import { Mail, ArrowLeft, Zap, CheckCircle2 } from "lucide-react";
+import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import { useToast } from "../components/ui/Toast";
 import { Link, useLocation, useNavigate, matchPath } from "react-router-dom";
@@ -33,7 +33,7 @@ export const ForgetPassword = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const email = e.target.email.value;
+    const email = (e.target.email.value || "").trim().toLowerCase();
 
     try {
       setLoading(true);
@@ -62,7 +62,7 @@ export const ForgetPassword = () => {
         transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-8 relative overflow-hidden">
+        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-5 sm:p-8 relative overflow-hidden">
           {loading && (
             <div className="absolute inset-0 bg-brand-surface/80 dark:bg-brand-dark-card/80 backdrop-blur-sm flex flex-col items-center justify-center z-50">
               <BrandLoader size="md" message="Dispatching reset link..." />

@@ -112,9 +112,9 @@ export const ResetPassword = () => {
 
     try {
       setLoading(true);
-      const res = await axios.post(
-        `${serverUrl}/api/user/reset-password/${token}`,
-        { password: passwords.newPass }
+      const res = await axios.put(
+        `${serverUrl}/api/user/reset-password`,
+        { token, newPassword: passwords.newPass }
       );
 
       showToast(res.data?.message || "Password updated successfully!", "success");
@@ -151,7 +151,7 @@ export const ResetPassword = () => {
         transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-8 relative overflow-hidden">
+        <div className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl shadow-sm p-5 sm:p-8 relative overflow-hidden">
           {loading && (
             <div className="absolute inset-0 bg-brand-surface/80 dark:bg-brand-dark-card/80 backdrop-blur-sm flex flex-col items-center justify-center z-50">
               <BrandLoader size="md" message="Updating your security key..." />
