@@ -33,7 +33,7 @@ const button =
 const primaryActionButton =
   "inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#e85a27] transition-colors disabled:opacity-45 disabled:pointer-events-none";
 const field =
-  "w-full rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-surface dark:bg-brand-dark px-3 py-2 text-xs text-brand-text dark:text-brand-bg placeholder:text-brand-muted focus:outline-none focus:border-brand-orange transition-colors";
+  "lum-pref-input w-full rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-surface dark:bg-brand-dark px-3 py-2 text-xs text-brand-text dark:text-brand-bg placeholder:text-brand-muted focus:outline-none focus:border-brand-orange transition-colors";
 
 const prompts = [
   { icon: Search, label: "Find white shirts", query: "Do you have white shirts?" },
@@ -1467,6 +1467,21 @@ export function ShoppingAssistant({ page = false }) {
   const { user, isAuthenticated } = useAuth();
   const showGreeting = isAuthenticated && state?.showLumGreeting === true && dismissedGreeting !== key;
   const firstName = user?.name?.trim().split(/\s+/)[0];
+  const raisedClass =
+    pathname === "/cart" || pathname === "/checkout"
+      ? "lum-launcher-area--raised-lg"
+      : pathname.startsWith("/product/")
+      ? "lum-launcher-area--raised-md"
+      : "";
+
+  useEffect(() => {
+    if (page || !open || typeof window === "undefined" || window.innerWidth > 640) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [page, open]);
 
   function openAssistant() {
     setDismissedGreeting(key);
@@ -1477,7 +1492,7 @@ export function ShoppingAssistant({ page = false }) {
 
   if (!page && !open) {
     return (
-      <div className="lum-launcher-area">
+      <div className={`lum-launcher-area ${raisedClass}`}>
         {showGreeting && (
           <aside className="lum-greeting" aria-label="Greeting from Lum">
             <button type="button" className="lum-greeting-text" onClick={openAssistant}>

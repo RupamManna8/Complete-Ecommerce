@@ -330,6 +330,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 1rem clamp(0.85rem, 2.5vw, 1.4rem);
   background: var(--lum-panel);
   scroll-behavior: smooth;
@@ -442,6 +443,8 @@
 .lum-starter-text {
   display: grid;
   gap: 0.08rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .lum-starter-title {
@@ -695,26 +698,163 @@
   }
 }
 
+@media (max-width: 1023px) {
+  .lum-launcher-area--raised-lg {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 767px) {
+  .lum-launcher-area--raised-md {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 640px) {
   .lum-panel--floating {
-    right: 0.5rem;
-    left: 0.5rem;
-    bottom: max(0.5rem, env(safe-area-inset-bottom));
-    width: auto;
-    height: min(760px, calc(100dvh - 1rem));
-    border-radius: 20px;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
   }
 
   .lum-panel--page {
-    width: calc(100% - 1rem);
-    margin: 0.5rem auto;
-    height: calc(100dvh - 5.5rem);
-    border-radius: 18px;
+    width: 100%;
+    margin: 0;
+    height: calc(100dvh - 4rem);
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  .lum-header {
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.85rem 0.7rem;
+    gap: 0.55rem;
+  }
+
+  .lum-header .lum-icon-control {
+    min-width: 2.35rem;
+    min-height: 2.35rem;
+  }
+
+  .lum-toolbar {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .lum-history,
+  .lum-icon-control {
+    min-height: 2.35rem;
+  }
+
+  .lum-history {
+    flex: 1 1 auto;
+    font-size: 16px;
+  }
+
+  .lum-icon-control {
+    min-width: 2.35rem;
+    flex-shrink: 0;
+  }
+
+  .lum-thread {
+    padding: 0.75rem 0.7rem;
+  }
+
+  .lum-welcome {
+    padding: 0.5rem 0.1rem;
+  }
+
+  .lum-welcome-mark {
+    width: 3.35rem;
+    height: 3.35rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .lum-welcome p {
+    margin: 0.35rem auto 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .lum-starters {
+    gap: 0.42rem;
+  }
+
+  .lum-starters button {
+    padding: 0.55rem 0.68rem;
+    gap: 0.55rem;
+  }
+
+  .lum-message--user {
+    max-width: 90%;
+    padding: 0.58rem 0.82rem;
+  }
+
+  .lum-message--assistant {
+    padding: 0.72rem 0.8rem;
+  }
+
+  .lum-compose {
+    padding: 0.55rem 0.65rem max(0.6rem, env(safe-area-inset-bottom));
+  }
+
+  .lum-compose textarea,
+  .lum-pref-input {
+    font-size: 16px;
+  }
+
+  .lum-send {
+    width: 2.45rem;
+    height: 2.45rem;
   }
 
   .lum-launcher-area {
-    right: 0.85rem;
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    right: 0.75rem;
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .lum-greeting {
+    max-width: min(275px, calc(100vw - 1.5rem));
+  }
+
+  .lum-launcher {
+    padding: 0.36rem 0.9rem 0.36rem 0.4rem;
+    font-size: 0.82rem;
+  }
+
+  .lum-launcher-badge {
+    width: 2.05rem;
+    height: 2.05rem;
+  }
+
+  .lum-launcher-badge img {
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+}
+
+@media (max-height: 540px) {
+  .lum-header {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .lum-welcome-mark {
+    display: none;
+  }
+
+  .lum-welcome {
+    padding: 0.25rem 0;
+  }
+
+  .lum-thread {
+    min-height: 96px;
   }
 }
 
