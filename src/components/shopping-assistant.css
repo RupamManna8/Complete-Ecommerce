@@ -698,18 +698,6 @@
   }
 }
 
-@media (max-width: 1023px) {
-  .lum-launcher-area--raised-lg {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-width: 767px) {
-  .lum-launcher-area--raised-md {
-    bottom: calc(5rem + env(safe-area-inset-bottom));
-  }
-}
-
 @media (max-width: 640px) {
   .lum-panel--floating {
     inset: 0;
@@ -836,6 +824,18 @@
   .lum-launcher-badge img {
     width: 1.55rem;
     height: 1.55rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .lum-launcher-area.lum-launcher-area--raised-lg {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 767px) {
+  .lum-launcher-area.lum-launcher-area--raised-md {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
 }
 
