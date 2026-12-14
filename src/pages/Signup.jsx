@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { Button } from "../components/ui/Button.jsx";
@@ -15,8 +15,11 @@ export const Signup = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signup, handleGoogleLogin } = useContext(AuthContext);
+  const { signup, handleGoogleLogin, getReturnPath } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromLum = location.state?.fromLum === true;
+  const returnTo = getReturnPath(location.state?.from);
   const { showToast } = useToast();
 
   const handleSubmit = async (e) => {
@@ -38,7 +41,7 @@ export const Signup = () => {
       const data = await signup(fullName, email, password);
       if (data?.ok) {
         showToast("Account created successfully! Welcome to LumGrid.", "success");
-        navigate("/");
+        navigate(returnTo, { replace: true, state: { showLumGreeting: true } });
       } else {
         showToast(data?.message || "Failed to create account", "error");
       }
@@ -64,10 +67,10 @@ export const Signup = () => {
             </div>
           )}
 
-          {/* Back to Home */}
+          {/* Back to previous page */}
           <button
             type="button"
-            onClick={() => navigate("/", { replace: true })}
+            onClick={() => navigate(returnTo, { replace: true })}
             className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-brand-muted hover:text-brand-orange transition-colors mb-6"
           >
             <ArrowLeft size={14} />
@@ -88,10 +91,10 @@ export const Signup = () => {
             </Link>
 
             <h1 className="font-heading text-2xl font-extrabold text-brand-text dark:text-brand-bg tracking-tight">
-              Join LumGrid
+              {fromLum ? "Meet your new shopping sidekick." : "Join LumGrid"}
             </h1>
             <p className="text-xs text-brand-muted mt-1.5">
-              Create an account for personalized tracking and fast checkouts
+              {fromLum ? "Create your account and start chatting with Lum." : "Create an account for personalized tracking and fast checkouts"}
             </p>
           </div>
 
@@ -181,6 +184,7 @@ export const Signup = () => {
             Already have an account?{" "}
             <Link
               to="/login"
+              state={location.state || (fromLum ? { fromLum: true } : undefined)}
               className="font-semibold text-brand-orange hover:underline ml-1"
             >
               Sign In

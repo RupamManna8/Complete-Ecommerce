@@ -53,6 +53,12 @@ const Profile = lazy(() =>
 const NotFound = lazy(() =>
   import("./pages/NotFound.jsx").then((m) => ({ default: m.NotFound })),
 );
+const ShoppingAssistant = lazy(() =>
+  import("./components/ShoppingAssistant.jsx").then((m) => ({ default: m.ShoppingAssistant })),
+);
+const AiMonitoring = lazy(() =>
+  import("./components/ShoppingAssistant.jsx").then((m) => ({ default: m.AiMonitoring })),
+);
 
 /* ------------------ Scroll To Top (FIXED) ------------------ */
 const ScrollToTop = () => {
@@ -74,6 +80,7 @@ const MainLayout = () => (
       <Outlet />
     </main>
     <Footer />
+    <Suspense fallback={null}><ShoppingAssistant /></Suspense>
   </div>
 );
 
@@ -129,6 +136,8 @@ function AppContent() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/history" element={<History />} />
+          <Route path="/assistant" element={<ShoppingAssistant page />} />
+          <Route path="/admin/ai" element={<AiMonitoring />} />
         </Route>
 
         {/* AUTH PAGES */}

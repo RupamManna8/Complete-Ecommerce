@@ -1,5 +1,6 @@
 import { useState, useRef, useContext, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { formatLocationPath, isAuthRoute } from "../utils/authRedirect.js";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ShoppingCart,
@@ -46,12 +47,16 @@ export const Navbar = () => {
     { name: "Electronics & Tech", slug: "electronics", description: "Gadgets, audio & power essentials" },
   ];
 
+  const currentPath = formatLocationPath(location);
+  const authRedirectState =
+    currentPath && !isAuthRoute(currentPath) ? { from: currentPath } : undefined;
+
   const handleCartClick = () => {
     if (user) {
       navigate("/cart");
     } else {
       showToast("Please login to view your cart.", "info");
-      navigate("/login");
+      navigate("/login", { state: { from: "/cart" } });
     }
   };
 
@@ -60,7 +65,7 @@ export const Navbar = () => {
       navigate("/wishlist");
     } else {
       showToast("Please login to view your wishlist.", "info");
-      navigate("/login");
+      navigate("/login", { state: { from: "/wishlist" } });
     }
   };
 
@@ -326,12 +331,14 @@ export const Navbar = () => {
               <div className="hidden sm:flex items-center gap-2">
                 <Link
                   to="/login"
+                  state={authRedirectState}
                   className="px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-text dark:text-brand-bg hover:text-brand-orange transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
+                  state={authRedirectState}
                   className="px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider bg-brand-dark text-white dark:bg-brand-surface dark:text-brand-dark rounded-md hover:bg-brand-orange dark:hover:bg-brand-orange dark:hover:text-white transition-colors"
                 >
                   Join
@@ -455,12 +462,14 @@ export const Navbar = () => {
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       to="/login"
+                      state={authRedirectState}
                       className="text-center py-2.5 text-xs font-bold uppercase tracking-wider bg-brand-orange text-white rounded-xl"
                     >
                       Sign In
                     </Link>
                     <Link
                       to="/signup"
+                      state={authRedirectState}
                       className="text-center py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-text dark:text-brand-bg border border-brand-border dark:border-brand-dark-border rounded-xl"
                     >
                       Create Account

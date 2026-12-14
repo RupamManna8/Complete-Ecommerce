@@ -28,13 +28,23 @@ export const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [profileImage, setProfileImage] = useState(user?.picture || "");
+  const [avatarError, setAvatarError] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   useEffect(() => {
-    if (user?.picture) {
-      setProfileImage(user.picture);
-    }
+    setProfileImage(user?.picture || "");
+    setAvatarError(false);
   }, [user]);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [profileImage]);
+
+  const avatarInitial = (
+    user?.name?.trim()?.charAt(0) ||
+    user?.email?.trim()?.charAt(0) ||
+    "L"
+  ).toUpperCase();
 
   const [addresses, setAddresses] = useState([]);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -283,12 +293,22 @@ export const Profile = () => {
           <div className="p-6 sm:p-7 rounded-2xl bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border shadow-sm text-center">
             {/* Avatar with Upload */}
             <div className="relative w-28 h-28 mx-auto mb-4 group">
-              <div className="w-full h-full rounded-full overflow-hidden border-2 border-brand-border dark:border-brand-dark-border group-hover:border-brand-orange transition-colors">
-                <img
-                  src={profileImage || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"}
-                  alt={user?.name || "User Avatar"}
-                  className="w-full h-full object-cover"
-                />
+              <div className="w-full h-full rounded-full overflow-hidden border-2 border-brand-border dark:border-brand-dark-border group-hover:border-brand-orange transition-colors bg-brand-orange/15 dark:bg-brand-orange/20 flex items-center justify-center">
+                {profileImage?.trim() && !avatarError ? (
+                  <img
+                    src={profileImage}
+                    alt={user?.name || "User Avatar"}
+                    onError={() => setAvatarError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span
+                    aria-label={user?.name ? `${user.name} avatar initial` : "Default user initial"}
+                    className="font-heading text-4xl font-extrabold text-brand-orange select-none tracking-tight"
+                  >
+                    {avatarInitial}
+                  </span>
+                )}
               </div>
 
               {/* Upload Overlay */}

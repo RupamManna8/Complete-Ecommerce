@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { getReturnPath, saveReturnPath } from "../utils/authRedirect.js";
 
 const serverUrl = (import.meta.env.VITE_SERVER_URL || "").trim().replace(/\/+$/, "");
 
@@ -16,6 +17,11 @@ export const AuthProvider = ({ children }) => {
   const [checkoutItems, setCheckoutItems] = useState([]);
   const [theme, setTheme] = useState("light");
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    saveReturnPath(location);
+  }, [location.pathname, location.search, location.hash]);
 
   useEffect(() => {
     const storedTheme = localStorage.getItem("theme") || "light";
@@ -108,7 +114,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const handleGoogleLogin = async (credential) => {
+  const handleGoogleLogin = async (credential, redirectTo) => {
     try {
       const response = await axios.post(
         `${serverUrl}/api/auth/google`,
@@ -121,7 +127,10 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(true);
         setCartItems(response.data.user.cart || []);
         setWishlistItems(response.data.user.wishlist || []);
-        navigate("/");
+        navigate(getReturnPath(redirectTo ?? location.state?.from), {
+          replace: true,
+          state: { showLumGreeting: true },
+        });
       }
     } catch {
       // handled silently in UI toast
@@ -211,6 +220,7 @@ export const AuthProvider = ({ children }) => {
         serverUrl,
         theme,
         updateTheme,
+        getReturnPath,
       }}
     >
       {children}
