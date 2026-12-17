@@ -8,6 +8,8 @@ import { motion } from "framer-motion";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { BrandLoader } from "../components/ui/BrandLoader";
+import { PasswordRequirements } from "../components/ui/PasswordRequirements";
+import { validatePassword } from "../utils/passwordValidation";
 
 export const ResetPassword = () => {
   const { id: token } = useParams();
@@ -105,8 +107,9 @@ export const ResetPassword = () => {
       return;
     }
 
-    if (passwords.newPass.length < 6) {
-      showToast("Password must be at least 6 characters", "error");
+    const pwCheck = validatePassword(passwords.newPass);
+    if (!pwCheck.isValid) {
+      showToast(pwCheck.message, "error");
       return;
     }
 
@@ -197,11 +200,12 @@ export const ResetPassword = () => {
                       setPasswords({ ...passwords, newPass: e.target.value })
                     }
                     required
-                    className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg text-sm focus:outline-none focus:border-brand-orange"
+                    className="w-full px-4 py-2.5 pr-10 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg text-sm focus:outline-none focus:border-brand-orange"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-3.5 top-3 text-brand-muted hover:text-brand-text dark:hover:text-brand-bg"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -224,6 +228,11 @@ export const ResetPassword = () => {
                   className="w-full px-4 py-2.5 rounded-xl border border-brand-border dark:border-brand-dark-border bg-brand-bg dark:bg-brand-dark text-brand-text dark:text-brand-bg text-sm focus:outline-none focus:border-brand-orange"
                 />
               </div>
+
+              <PasswordRequirements
+                password={passwords.newPass}
+                confirmPassword={passwords.confirmPass}
+              />
 
               <div className="pt-2">
                 <Button

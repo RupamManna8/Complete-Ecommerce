@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getReturnPath, saveReturnPath } from "../utils/authRedirect.js";
+import { validatePassword } from "../utils/passwordValidation.js";
 
 const serverUrl = (import.meta.env.VITE_SERVER_URL || "").trim().replace(/\/+$/, "");
 
@@ -149,6 +150,11 @@ export const AuthProvider = ({ children }) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(normalizedEmail)) {
         return { ok: false, message: "Please enter a valid email address" };
+      }
+
+      const pwResult = validatePassword(password);
+      if (!pwResult.isValid) {
+        return { ok: false, message: pwResult.message };
       }
 
       const response = await fetch(`${serverUrl}/api/auth/signup`, {

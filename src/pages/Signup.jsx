@@ -1,11 +1,13 @@
 import { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Input } from "../components/ui/Input.jsx";
 import { BrandLoader } from "../components/ui/BrandLoader.jsx";
+import { PasswordRequirements } from "../components/ui/PasswordRequirements.jsx";
+import { validatePassword } from "../utils/passwordValidation.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -14,6 +16,7 @@ export const Signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { signup, handleGoogleLogin, getReturnPath } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -30,8 +33,9 @@ export const Signup = () => {
       return;
     }
 
-    if (password.length < 6) {
-      showToast("Password must be at least 6 characters", "error");
+    const pwCheck = validatePassword(password);
+    if (!pwCheck.isValid) {
+      showToast(pwCheck.message, "error");
       return;
     }
 
@@ -118,23 +122,37 @@ export const Signup = () => {
               required
             />
 
-            <Input
-              label="Password (min. 6 chars)"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <Input
+                label="Password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Min 8 chars, A-Z, a-z, 0-9, symbol"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pr-10"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-[33px] text-brand-muted hover:text-brand-text dark:hover:text-brand-bg transition-colors"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
 
             <Input
               label="Confirm Password"
-              type="password"
-              placeholder="••••••••"
+              type={showPassword ? "text" : "password"}
+              placeholder="Re-enter your password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              error={confirmPassword && password !== confirmPassword ? "Passwords do not match" : ""}
               required
             />
+
+            <PasswordRequirements password={password} confirmPassword={confirmPassword} />
 
             <div className="pt-2">
               <Button

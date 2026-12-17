@@ -19,6 +19,7 @@ import {
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Badge } from "../components/ui/Badge";
+import { BrandLoader } from "../components/ui/BrandLoader";
 import { useToast } from "../components/ui/Toast";
 import { AuthContext } from "../context/AuthContext";
 import PinValidator from "../service/fetchAddress";
@@ -58,6 +59,8 @@ export const Checkout = () => {
   const [botCode, setBotCode] = useState("");
   const [userBotInput, setUserBotInput] = useState("");
   const [isVerifyingBot, setIsVerifyingBot] = useState(false);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [placingOrderMessage, setPlacingOrderMessage] = useState("Finalizing your order...");
 
   const subtotal = (checkoutItems || []).reduce(
     (sum, item) => sum + (item.productPrice || 0) * (item.productQuantity || 1),
@@ -260,6 +263,11 @@ export const Checkout = () => {
         showToast("Human verification confirmed!", "success");
         setShowBotPopup(false);
 
+        if (selectedPayment !== "razorpay") {
+          setPlacingOrderMessage("Confirming your Cash on Delivery order...");
+          setIsPlacingOrder(true);
+        }
+
         setTimeout(() => {
           handleSubmit(null, true);
         }, 300);
@@ -377,6 +385,8 @@ export const Checkout = () => {
         name: "LumGrid",
         description: "Order Checkout Payment",
         handler: async function (response) {
+          setPlacingOrderMessage("Payment verified! Placing your order...");
+          setIsPlacingOrder(true);
           try {
             const updatedPayload = {
               ...payload,
@@ -391,13 +401,17 @@ export const Checkout = () => {
             });
 
             if (res.data?.ok || res.status === 201) {
+              await new Promise((resolve) => setTimeout(resolve, 650));
+              setIsPlacingOrder(false);
               showToast("Payment verified! Order placed successfully.", "success");
               setShowSuccessModal(true);
               setTimeout(() => navigate("/history"), 1500);
             } else {
+              setIsPlacingOrder(false);
               showToast("Order creation failed after payment", "error");
             }
           } catch {
+            setIsPlacingOrder(false);
             showToast("Order creation failed after payment", "error");
           }
         },
@@ -456,6 +470,9 @@ export const Checkout = () => {
     const dateAfter7Days = new Date(today);
     dateAfter7Days.setDate(today.getDate() + 7);
 
+    setPlacingOrderMessage("Confirming your Cash on Delivery order...");
+    setIsPlacingOrder(true);
+
     try {
       const payload = {
         products: checkoutItems.map((item) => ({
@@ -479,13 +496,17 @@ export const Checkout = () => {
       });
 
       if (res.status === 201 || res.data?.ok) {
+        await new Promise((resolve) => setTimeout(resolve, 650));
+        setIsPlacingOrder(false);
         showToast("Order placed successfully!", "success");
         setShowSuccessModal(true);
         setTimeout(() => navigate("/history"), 1500);
       } else {
+        setIsPlacingOrder(false);
         showToast("Failed to place order. Please try again.", "error");
       }
     } catch {
+      setIsPlacingOrder(false);
       showToast("Error placing order. Please try later.", "error");
     }
   };
@@ -1092,6 +1113,30 @@ export const Checkout = () => {
                   </Button>
                 </div>
               </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Order Placing Loader Overlay */}
+      <AnimatePresence>
+        {isPlacingOrder && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed inset-0 bg-brand-dark/80 backdrop-blur-md flex items-center justify-center z-50 p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="bg-brand-surface dark:bg-brand-dark-card border border-brand-border dark:border-brand-dark-border rounded-2xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl"
+            >
+              <BrandLoader size="lg" message={placingOrderMessage} />
+              <p className="text-xs text-brand-muted mt-1 leading-relaxed">
+                Please keep this window open while we confirm your order details.
+              </p>
             </motion.div>
           </div>
         )}
