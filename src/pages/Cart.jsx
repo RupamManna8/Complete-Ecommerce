@@ -3,9 +3,10 @@ import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ShieldCheck, Zap } from "
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
-import { useContext, useEffect, useRef, useCallback } from "react";
+import { useContext, useEffect, useRef, useCallback, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { formatInr } from "../utils/currency";
+import { fetchWithTimeout } from "../utils/fetchWithTimeout";
 
 /* Debounce Helper */
 const debounce = (fn, delay) => {
@@ -26,12 +27,13 @@ export const Cart = () => {
 
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const [removingId, setRemovingId] = useState(null);
 
   /* Fetch Cart */
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const res = await fetch(`${serverUrl}/api/user/cart`, {
+        const res = await fetchWithTimeout(`${serverUrl}/api/user/cart`, {
           credentials: "include",
         });
         const data = await res.json();
@@ -51,7 +53,7 @@ export const Cart = () => {
   const updateQuantityApi = useCallback(
     async (productId, quantity) => {
       try {
-        await fetch(`${serverUrl}/api/user/cart`, {
+        await fetchWithTimeout(`${serverUrl}/api/user/cart`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -87,24 +89,30 @@ export const Cart = () => {
     debouncedUpdateRef.current(productId, newQty);
   };
 
-  /* Remove Item */
+  /* Remove Item (optimistic with timeout & rollback) */
   const handleRemove = async (productId) => {
+    if (removingId === productId) return;
+    const prev = cartItems;
+    setRemovingId(productId);
+    setCartItems((items) => items.filter((item) => item.productId !== productId));
     try {
-      const res = await fetch(
+      const res = await fetchWithTimeout(
         `${serverUrl}/api/user/cart/${productId}`,
         {
           method: "DELETE",
           credentials: "include",
         }
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (res.ok) {
-        setCartItems(data.cart || []);
-        showToast("Item removed from cart", "info");
-      }
+      if (!res.ok) throw new Error(data?.message || "Could not remove item");
+      if (Array.isArray(data.cart)) setCartItems(data.cart);
+      showToast("Item removed from cart", "info");
     } catch {
+      setCartItems(prev);
       showToast("Could not remove item", "error");
+    } finally {
+      setRemovingId(null);
     }
   };
 

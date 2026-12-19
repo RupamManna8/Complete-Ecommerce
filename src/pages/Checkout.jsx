@@ -262,15 +262,7 @@ export const Checkout = () => {
       if (userBotInput.trim().toUpperCase() === botCode.trim().toUpperCase()) {
         showToast("Human verification confirmed!", "success");
         setShowBotPopup(false);
-
-        if (selectedPayment !== "razorpay") {
-          setPlacingOrderMessage("Confirming your Cash on Delivery order...");
-          setIsPlacingOrder(true);
-        }
-
-        setTimeout(() => {
-          handleSubmit(null, true);
-        }, 300);
+        handleSubmit(null, true);
       } else {
         showToast("Incorrect code. A new code has been generated.", "error");
         generateBotCode();
@@ -398,14 +390,14 @@ export const Checkout = () => {
 
             const res = await axios.post(`${serverUrl}/api/orders`, updatedPayload, {
               withCredentials: true,
+              timeout: 15000,
             });
 
             if (res.data?.ok || res.status === 201) {
-              await new Promise((resolve) => setTimeout(resolve, 650));
               setIsPlacingOrder(false);
               showToast("Payment verified! Order placed successfully.", "success");
               setShowSuccessModal(true);
-              setTimeout(() => navigate("/history"), 1500);
+              setTimeout(() => navigate("/history"), 1200);
             } else {
               setIsPlacingOrder(false);
               showToast("Order creation failed after payment", "error");
@@ -493,14 +485,14 @@ export const Checkout = () => {
 
       const res = await axios.post(`${serverUrl}/api/orders`, payload, {
         withCredentials: true,
+        timeout: 15000,
       });
 
       if (res.status === 201 || res.data?.ok) {
-        await new Promise((resolve) => setTimeout(resolve, 650));
         setIsPlacingOrder(false);
         showToast("Order placed successfully!", "success");
         setShowSuccessModal(true);
-        setTimeout(() => navigate("/history"), 1500);
+        setTimeout(() => navigate("/history"), 1200);
       } else {
         setIsPlacingOrder(false);
         showToast("Failed to place order. Please try again.", "error");

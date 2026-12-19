@@ -3,6 +3,7 @@ import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getReturnPath, saveReturnPath } from "../utils/authRedirect.js";
 import { validatePassword } from "../utils/passwordValidation.js";
+import { fetchWithTimeout } from "../utils/fetchWithTimeout.js";
 
 const serverUrl = (import.meta.env.VITE_SERVER_URL || "").trim().replace(/\/+$/, "");
 
@@ -51,10 +52,10 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuthStatus = async () => {
       try {
-        const response = await fetch(`${serverUrl}/api/auth/current-user`, {
+        const response = await fetchWithTimeout(`${serverUrl}/api/auth/current-user`, {
           method: "GET",
           credentials: "include",
-        });
+        }, 10000);
 
         if (!response.ok) {
           setIsAuthenticated(false);
@@ -87,7 +88,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const normalizedEmail = (email || "").trim().toLowerCase();
-      const response = await fetch(`${serverUrl}/api/auth/login`, {
+      const response = await fetchWithTimeout(`${serverUrl}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -98,7 +99,7 @@ export const AuthProvider = ({ children }) => {
           AttemptMail: normalizedEmail,
         }),
         credentials: "include",
-      });
+      }, 15000);
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data?.user) {
@@ -110,8 +111,11 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(true);
       setUser(data.user);
       return { ok: true, message: data.message };
-    } catch {
-      return { ok: false, message: "An error occurred during login" };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err?.name === "AbortError" ? "Login request timed out. Please try again." : "An error occurred during login",
+      };
     }
   };
 
@@ -157,7 +161,7 @@ export const AuthProvider = ({ children }) => {
         return { ok: false, message: pwResult.message };
       }
 
-      const response = await fetch(`${serverUrl}/api/auth/signup`, {
+      const response = await fetchWithTimeout(`${serverUrl}/api/auth/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -168,7 +172,7 @@ export const AuthProvider = ({ children }) => {
           password,
         }),
         credentials: "include",
-      });
+      }, 15000);
 
       const data = await response.json().catch(() => ({}));
 
@@ -181,8 +185,11 @@ export const AuthProvider = ({ children }) => {
       setCartItems(data.user.cart || []);
       setWishlistItems(data.user.wishlist || []);
       return { ok: true, message: "Signup successful" };
-    } catch {
-      return { ok: false, message: "An error occurred during signup" };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err?.name === "AbortError" ? "Signup request timed out. Please try again." : "An error occurred during signup",
+      };
     }
   };
 

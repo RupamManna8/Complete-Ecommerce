@@ -32,7 +32,10 @@
   html {
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
-    scroll-behavior: smooth;
+  }
+
+  button, a, [role="button"], input, select, textarea {
+    touch-action: manipulation;
   }
 
   body {

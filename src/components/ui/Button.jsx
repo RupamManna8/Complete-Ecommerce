@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 export const Button = ({
   children,
   onClick,
@@ -12,7 +10,7 @@ export const Button = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 select-none';
+    'inline-flex items-center justify-center font-medium transition-[background-color,color,border-color,opacity,transform] duration-100 ease-out active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 select-none';
 
   const variants = {
     primary:
@@ -34,11 +32,10 @@ export const Button = ({
     icon: 'p-2 rounded-lg',
   };
 
-  const disabledStyles = 'opacity-40 cursor-not-allowed pointer-events-none';
+  const disabledStyles = 'opacity-40 cursor-not-allowed pointer-events-none active:scale-100';
 
   return (
-    <motion.button
-      whileTap={!disabled ? { scale: 0.98 } : {}}
+    <button
       onClick={onClick}
       disabled={disabled}
       type={type}
@@ -48,6 +45,6 @@ export const Button = ({
       {...props}
     >
       {children}
-    </motion.button>
+    </button>
   );
 };

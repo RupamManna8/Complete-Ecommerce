@@ -3,9 +3,10 @@ import { Heart, ShoppingCart, Trash2, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { formatInr } from "../utils/currency";
+import { fetchWithTimeout } from "../utils/fetchWithTimeout";
 
 export const Wishlist = () => {
   const { serverUrl, wishlistItems, setWishlistItems, cartItems, setCartItems } =
@@ -13,12 +14,13 @@ export const Wishlist = () => {
 
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const [busyId, setBusyId] = useState(null);
 
   // Fetch wishlist from API
   useEffect(() => {
     const fetchWishlist = async () => {
       try {
-        const res = await fetch(`${serverUrl}/api/user/wishlist`, {
+        const res = await fetchWithTimeout(`${serverUrl}/api/user/wishlist`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -39,25 +41,33 @@ export const Wishlist = () => {
 
   // Remove item from wishlist (API)
   const handleRemove = async (productId) => {
+    if (busyId === productId) return;
+    const prev = wishlistItems;
+    setBusyId(productId);
+    setWishlistItems((items) => items.filter((item) => item.productId !== productId));
     try {
-      const res = await fetch(`${serverUrl}/api/user/wishlist/${productId}`, {
+      const res = await fetchWithTimeout(`${serverUrl}/api/user/wishlist/${productId}`, {
         method: "DELETE",
         credentials: "include",
       });
-      const data = await res.json();
-      if (res.ok) {
-        setWishlistItems(data.wishlist || []);
-        showToast("Removed from wishlist", "info");
-      }
-    } catch {
-      showToast("Failed to remove item", "error");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Failed to remove item");
+      if (Array.isArray(data.wishlist)) setWishlistItems(data.wishlist);
+      showToast("Removed from wishlist", "info");
+    } catch (err) {
+      setWishlistItems(prev);
+      showToast(err?.name === "AbortError" ? "Request timed out. Please try again." : "Failed to remove item", "error");
+    } finally {
+      setBusyId(null);
     }
   };
 
   // Move item to cart (API)
   const handleMoveToCart = async (item) => {
+    if (busyId === item.productId) return;
+    setBusyId(item.productId);
     try {
-      const cartRes = await fetch(`${serverUrl}/api/user/cart`, {
+      const cartRes = await fetchWithTimeout(`${serverUrl}/api/user/cart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -70,14 +80,25 @@ export const Wishlist = () => {
         }),
       });
 
-      if (cartRes.ok) {
-        const cartData = await cartRes.json();
-        if (cartData?.cart) setCartItems(cartData.cart);
-        await handleRemove(item.productId);
-        showToast("Moved item to cart", "success");
+      const cartData = await cartRes.json().catch(() => ({}));
+      if (cartRes.ok || cartRes.status === 409) {
+        if (Array.isArray(cartData?.cart)) setCartItems(cartData.cart);
+        const removeRes = await fetchWithTimeout(`${serverUrl}/api/user/wishlist/${item.productId}`, {
+          method: "DELETE",
+          credentials: "include",
+        });
+        const removeData = await removeRes.json().catch(() => ({}));
+        if (removeRes.ok && Array.isArray(removeData?.wishlist)) {
+          setWishlistItems(removeData.wishlist);
+        }
+        showToast(cartRes.status === 409 ? "Item is already in your cart" : "Moved item to cart", cartRes.status === 409 ? "info" : "success");
+      } else {
+        showToast(cartData?.message || "Failed to add to cart", "error");
       }
-    } catch {
-      showToast("Failed to add to cart", "error");
+    } catch (err) {
+      showToast(err?.name === "AbortError" ? "Request timed out. Please try again." : "Failed to add to cart", "error");
+    } finally {
+      setBusyId(null);
     }
   };
 

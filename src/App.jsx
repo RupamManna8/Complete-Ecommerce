@@ -16,6 +16,7 @@ import ForgetPassword from "./pages/ForgetPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import { History } from "./pages/History.jsx";
 import { AppLoader } from "./components/ui/BrandLoader.jsx";
+import { fetchWithTimeout } from "./utils/fetchWithTimeout.js";
 import { useContext } from "react";
 
 // Lazy-loaded pages (unchanged)
@@ -100,7 +101,7 @@ function AppContent() {
   useEffect(() => {
     const checkServer = async () => {
       try {
-        const res = await fetch(serverUrl);
+        const res = await fetchWithTimeout(serverUrl, {}, 8000);
         const data = await res.json();
 
         if (data.message === "done") {

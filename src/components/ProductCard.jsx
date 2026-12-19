@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { AuthContext } from "../context/AuthContext";
 import { useToast } from "./ui/Toast";
 import { formatInr } from "../utils/currency";
+import { fetchWithTimeout } from "../utils/fetchWithTimeout";
 
 export const ProductCard = ({ product }) => {
   const { showToast } = useToast();
@@ -19,6 +20,8 @@ export const ProductCard = ({ product }) => {
 
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [isInCart, setIsInCart] = useState(false);
+  const [isUpdatingWishlist, setIsUpdatingWishlist] = useState(false);
+  const [isUpdatingCart, setIsUpdatingCart] = useState(false);
 
   useEffect(() => {
     const inWishlist = wishlistItems.some(
@@ -31,7 +34,7 @@ export const ProductCard = ({ product }) => {
     setIsInCart(inCart);
   }, [wishlistItems, cartItems, product._id]);
 
-  // Toggle wishlist
+  // Toggle wishlist (optimistic with timeout & rollback)
   const handleToggleWishlist = useCallback(
     async (e) => {
       e.preventDefault();
@@ -41,18 +44,25 @@ export const ProductCard = ({ product }) => {
         showToast("Please login to manage wishlist", "info");
         return;
       }
+      if (isUpdatingWishlist) return;
+
+      const wasInWishlist = isInWishlist;
+      const prevWishlist = wishlistItems;
+      setIsUpdatingWishlist(true);
+      setIsInWishlist(!wasInWishlist);
 
       try {
-        if (isInWishlist) {
-          const response = await fetch(`${serverUrl}/api/user/wishlist/${product._id}`, {
+        if (wasInWishlist) {
+          const response = await fetchWithTimeout(`${serverUrl}/api/user/wishlist/${product._id}`, {
             method: "DELETE",
             credentials: "include",
           });
-          const data = await response.json();
-          setWishlistItems(data?.wishlist || []);
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data?.message || "Failed to update wishlist");
+          setWishlistItems(Array.isArray(data?.wishlist) ? data.wishlist : prevWishlist.filter((item) => item.productId !== product._id && item._id !== product._id));
           showToast("Removed from wishlist", "info");
         } else {
-          const response = await fetch(`${serverUrl}/api/user/wishlist`, {
+          const response = await fetchWithTimeout(`${serverUrl}/api/user/wishlist`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -63,18 +73,23 @@ export const ProductCard = ({ product }) => {
             }),
             credentials: "include",
           });
-          const data = await response.json();
-          setWishlistItems(data?.wishlist || []);
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data?.message || "Failed to update wishlist");
+          setWishlistItems(Array.isArray(data?.wishlist) ? data.wishlist : prevWishlist);
           showToast("Added to wishlist", "success");
         }
-      } catch {
-        showToast("Error updating wishlist", "error");
+      } catch (err) {
+        setIsInWishlist(wasInWishlist);
+        setWishlistItems(prevWishlist);
+        showToast(err?.name === "AbortError" ? "Request timed out. Please try again." : (err?.message || "Error updating wishlist"), "error");
+      } finally {
+        setIsUpdatingWishlist(false);
       }
     },
-    [isInWishlist, product, user, serverUrl, showToast, setWishlistItems]
+    [isInWishlist, isUpdatingWishlist, wishlistItems, product, user, serverUrl, showToast, setWishlistItems]
   );
 
-  // Toggle cart
+  // Toggle cart (optimistic with timeout & rollback)
   const handleToggleCart = useCallback(
     async (e) => {
       e.preventDefault();
@@ -84,23 +99,30 @@ export const ProductCard = ({ product }) => {
         showToast("Please login to add items to cart", "info");
         return;
       }
+      if (isUpdatingCart) return;
+
+      const wasInCart = isInCart;
+      const prevCart = cartItems;
+      if (!wasInCart && product.stock < 1) {
+        showToast("Product is out of stock", "info");
+        return;
+      }
+
+      setIsUpdatingCart(true);
+      setIsInCart(!wasInCart);
 
       try {
-        if (isInCart) {
-          const response = await fetch(`${serverUrl}/api/user/cart/${product._id}`, {
+        if (wasInCart) {
+          const response = await fetchWithTimeout(`${serverUrl}/api/user/cart/${product._id}`, {
             method: "DELETE",
             credentials: "include",
           });
-          const data = await response.json();
-          setCartItems(data?.cart || []);
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data?.message || "Failed to update cart");
+          setCartItems(Array.isArray(data?.cart) ? data.cart : prevCart.filter((item) => item.productId !== product._id && item._id !== product._id));
           showToast("Removed from cart", "info");
         } else {
-          if (product.stock < 1) {
-            showToast("Product is out of stock", "info");
-            return;
-          }
-
-          const response = await fetch(`${serverUrl}/api/user/cart`, {
+          const response = await fetchWithTimeout(`${serverUrl}/api/user/cart`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -112,15 +134,20 @@ export const ProductCard = ({ product }) => {
             }),
             credentials: "include",
           });
-          const data = await response.json();
-          setCartItems(data?.cart || []);
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data?.message || "Failed to update cart");
+          setCartItems(Array.isArray(data?.cart) ? data.cart : prevCart);
           showToast("Added to cart", "success");
         }
-      } catch {
-        showToast("Error updating cart", "error");
+      } catch (err) {
+        setIsInCart(wasInCart);
+        setCartItems(prevCart);
+        showToast(err?.name === "AbortError" ? "Request timed out. Please try again." : (err?.message || "Error updating cart"), "error");
+      } finally {
+        setIsUpdatingCart(false);
       }
     },
-    [isInCart, product, user, serverUrl, showToast, setCartItems]
+    [isInCart, isUpdatingCart, cartItems, product, user, serverUrl, showToast, setCartItems]
   );
 
   const hasDiscount =
